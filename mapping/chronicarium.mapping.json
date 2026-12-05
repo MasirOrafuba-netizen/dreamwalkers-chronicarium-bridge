@@ -1,0 +1,15 @@
+{
+  "_note": "A COMPLETER avec le fichier de schema telecharge depuis la page Assistant IA de l'univers Chronicarium : remplacer les valeurs de droite par les cles exactes attendues a l'import.",
+  "a_confirmer_avec_le_schema_officiel": true,
+  "categories": {
+    "00 - Lore": "documents_lore",
+    "10 - Pnj": "pnj",
+    "20 - Lieux": "lieux",
+    "30 - Factions": "factions"
+  },
+  "exclus_titres": ["Repères archipel"],
+  "_exclus_titres_note": "Documents pragmatiques (repères, numéros) : ils ne vont jamais à l'IA, qui ne doit pas les prendre pour du lore.",
+  "categorie_par_defaut": "00 - Lore",
+  "champs": { "id": "id", "nom": "nom", "texte": "description", "origine": "metadonnees" },
+  "non_exportes": ["50 - Sessions", "80 - Handouts", "99 - Templates", "creatures", "quetes"]
+}
