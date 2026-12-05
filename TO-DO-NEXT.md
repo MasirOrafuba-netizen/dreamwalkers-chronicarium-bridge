@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-05 16:35 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-05 16:50 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -31,15 +31,18 @@ Beta test maison : serveur prive et local, noms officiels D&D conserves. Version
 - Collecte d'assets (Kenney, etc.), schema du Chronicarium, validation des noms (Orla, Lysa, Hodrik...), taches beta, prototype mini-jeu musou.
 - Corriger "+-" en "±" dans le doc de donjon.
 
-## Bilan 16:35
+## Bilan 16:50
 - FAIT v2.2 : generateur (9 races, classes officielles), Gouffre des Racines etage 1, sauvegarde du groupe, manette.
 - FAIT v2.3 : regimes de mort (ko, adulte avec Ombres, cauchemar), Ombre jouable en combat, perte d'Ombre = relève (nouveau heros), armure de scenario, sanctuaire, Artificier officiel + 3 classes magitek "Propose". Tout teste en navigateur sans erreur. Zip : GSM-v2.3.zip.
 - FAIT v2.4 : chaudron et doodle (Propose), cueillette en marchant, Elixir et Bombe. Teste, aucune erreur. Zip : GSM-v2.4.zip.
+- FAIT v2.5 (decision Samir 16:35) : 3 heros actifs (1 par joueur, JRPG tour par tour) + 3 compagnons geres par le moteur, 7 comportements preenregistres (regles en donnees, patron gambit). Teste. Zip : GSM-v2.5.zip.
+- Samir a Unreal et Node sur sa machine : piste version 3D plus tard (a cadrer apres validation du test solo).
 - Reporte avant mise en ligne : securite parentale. Pas encore fait : etage 2, objets de classe, Ombres en mode grille, test reel de Samir (en attente de ses retours).
 - Docs : Herboristerie/magitek/chaudron-doodle en "Propose". Depot GitHub public (a passer en prive par Samir).
 
-## Prochaine version : v2.5
+## Prochaine version : v2.6
 1. Test reel par Samir sur son PC + manettes, retours (priorite absolue des retours).
+   - Editeur de comportements des compagnons (creer ses propres regles dans le jeu), et IA d'ennemis par les memes regles.
 2. Etendre chaudron : plus de plantes/melanges (liste de la doc Herboristerie), qualite des objets.
 3. Etage 2 du Gouffre, butin et objets de classe.
 4. Ombres en mode grille (tactique).
