@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-05 16:50 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-05 19:41 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -61,3 +61,19 @@ Avant mise en ligne (pas avant) : securite parentale (/compte, /parent, QR, alar
 - 16:39 : Samir veut voir tout de suite. Acces au dossier d'installation Unreal (C:\Program Files\Epic Games) et a C:\Users\samir\Projects refuse par la validation automatique : a debloquer (Samir : "Add folder" dans l'appli Claude de son PC, ou autoriser la demande).
 - Pret : export-unreal/gsm-data.json (races, classes, comportements, alchimie) pour une DataTable Unreal.
 - Piste d'architecture : Unreal = affichage 3D ; le serveur Node actuel reste le moteur de regles (Unreal lui parle en HTTP/WebSocket), donc rien n'est perdu.
+
+## G.S.M. Next Gen V1 (Unreal) - etat 19:41
+Code et audit dans `gsm-next-gen/` (ce depot). Le moteur v2.5 est porte en Python (fidele ligne a ligne) et tourne dans l'editeur Unreal 5.2 de Samir.
+- FAIT : pont Claude <-> Unreal ; moteur complet (36 parties automatiques sans erreur) ; serveur des manettes (regie http://localhost:8090, telephones http://192.168.1.48:8090/pad) ; monde 3D (carte, village, colline du Gouffre, 3 arenes) ; HUD facon Final Fantasy avec icones ; heros KayKit et monstres Quaternius animes ; deplacement par tags + hauteur (boutons MJ, "Propose").
+- FAIT 19:40 : animations qui jouent (prechargement avant la simulation) ; heros tournes vers l'ennemi ; taille des monstres mesuree et corrigee automatiquement ; camera de combat recadree (le menu ne cache plus les heros) ; effets lumineux Kenney (coups, critiques, soins, magie, K.O., niveau) ; bestiaire D&D SRD (334 monstres) traduit en tags de deplacement (`bestiaire_srd.py`, "Propose").
+- Audit : `gsm-next-gen/AUDIT-HAUTEUR-DEPLACEMENT.md` (FFT, Vandal Hearts, Shining Force, Fire Emblem ; sources et licences ; section 7 moisson et angles morts).
+- A VALIDER par Samir (veto ligne par ligne) : tags par defaut, correspondance ennemis GSM <-> fiches SRD, tag mv:N (affiche, sans effet).
+
+### Prochaines etapes Unreal (enchainees sans attendre)
+1. Verifier un combat complet en grille tactique (mode tags + hauteur) a l'ecran.
+2. Sons : bruitages Kenney Audio (CC0) a la place du silence ; musique Suno de Samir.
+3. Vraies cartes a l'ecran pour La Donne (cartes CC0 recoltees) : correspondance enseignes a faire valider par Samir avant.
+4. Polices (Cinzel / Press Start 2P) converties pour Unreal.
+5. Ennemis supplementaires (chauve-souris, araignee, serpent...) deja importes : a relier au bestiaire quand Samir ajoute des rencontres.
+6. Exe autonome : seulement si Samir installe Visual Studio (gratuit).
+- A savoir : autoriser Unreal dans le pare-feu Windows pour les telephones ; deux fenetres Unreal ouvertes (MyProject et GSMNextGen), seule GSMNextGen sert.

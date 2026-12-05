@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G.S.M. Next Gen - Régie MJ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14161c;color:#e8e8e8;font:14px/1.4 system-ui,sans-serif}
+#app{display:grid;grid-template-columns:1fr 340px;gap:10px;padding:10px;max-width:1200px;margin:auto}
+h1{font-size:16px;margin:0 0 6px;color:#f5c542}
+.box{background:#1f232d;border-radius:8px;padding:8px}
+#log{background:#0d0f14;border-radius:6px;padding:8px;min-height:220px;font-size:14px}
+#log div:last-child{color:#fff}
+#menu{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#menu .t{color:#f5c542;font-weight:700;font-size:15px}
+button{background:#2b3140;color:#eee;border:1px solid #444;border-radius:6px;padding:8px 10px;font:inherit;cursor:pointer;text-align:left}
+button:hover{background:#3a4257}
+#party{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.m{background:#262b37;border-radius:6px;padding:6px;font-size:12px}.m.ko{opacity:.45}.m.cur{outline:2px solid #f5c542}
+.bar{height:6px;background:#333;border-radius:3px;overflow:hidden;margin:2px 0}.bar i{display:block;height:100%}
+.hp i{background:#4caf50}.mp i{background:#4a90e2}.en i{background:#e05252}
+.gm{display:flex;flex-wrap:wrap;gap:6px}
+.gm button{padding:4px 8px;font-size:12px}
+.mh{display:flex;justify-content:space-between;font-size:12px;color:#aaa}
+.mb{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#8e3b9b,#333 50%,#d9b84a)}
+.mb i{position:absolute;top:-3px;width:4px;height:16px;background:#fff;border-radius:2px;transform:translateX(-2px)}
+select{background:#2b3140;color:#eee;border:1px solid #444;border-radius:4px;padding:2px}
+#url{font-size:16px;color:#7fd1ff;word-break:break-all}
+.kb{color:#888;font-size:12px}
+#pad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;margin-top:6px}
+#pad button{text-align:center;padding:10px 0}
+</style></head><body>
+<div id="app">
+ <div>
+  <h1>G.S.M. Next Gen V1 · régie du MJ</h1>
+  <div class="box"><div id="hud"></div><div id="mana"></div></div>
+  <div class="box" style="margin-top:8px"><div id="party"></div><div id="en" style="margin-top:6px"></div></div>
+  <div id="log" style="margin-top:8px"></div>
+  <div id="menu"></div>
+ </div>
+ <div>
+  <div class="box"><b>Manettes téléphone</b><div id="url"></div><div class="kb">Même wifi que le PC. Si Windows demande l'accès réseau pour Unreal : Autoriser.</div><div id="pads"></div></div>
+  <div class="box" style="margin-top:8px"><b>MJ</b><div class="gm" id="gm"></div>
+   <div style="margin-top:6px">Profil : <select id="prof"></select></div>
+   <div class="kb" style="margin-top:6px">Clavier : flèches ou ZQSD pour marcher, Entrée pour valider la case, 1 à 9 pour les menus.</div>
+   <div id="pad"><span></span><button data-k="u">&#9650;</button><span></span><button data-k="l">&#9664;</button><button data-k="d">&#9660;</button><button data-k="r">&#9654;</button></div>
+  </div>
+ </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const post=m=>fetch('/mj',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{});
+let S=null,last=-1;
+const carte=(c,cur,enn)=>`<div class="m ${c.hp<=0?'ko':''} ${cur===c.uid?'cur':''}"><b>${c.n}</b> N${c.lv}${c.classe?' '+c.classe:''}${c.assist?' 🤖 '+c.tact:''}${c.ombre?' 👻 '+c.oh+'/'+c.omax:''}<div class="bar ${enn?'en':'hp'}"><i style="width:${100*c.hp/c.mhp}%"></i></div>${c.hp}/${c.mhp} PV${enn?'':`<div class="bar mp"><i style="width:${100*c.mp/Math.max(1,c.mmp)}%"></i></div>${c.mp}/${c.mmp} PM`}</div>`;
+function show(s){
+ S=s;
+ $('#hud').innerHTML=`Mode : <b>${s.mode}</b> | Régime : ${s.regime||''} | Or : ${s.gold} | Potions ${s.inv.potion||0} · Éthers ${s.inv.ether||0}${s.inv.elixir?' · Élixirs '+s.inv.elixir:''}${s.inv.bombe?' · Bombes '+s.inv.bombe:''}${s.rejet?' | Rejet '+s.rejet:''} | Vue : ${s.vue==='mj'?'MJ':'Joueur'}`;
+ $('#mana').innerHTML=s.mana==null?'':`<div class="mh"><span>Chaos</span><b>${s.vue==='mj'?(s.mana>0?'+':'')+s.mana:''}</b><span>Ordre</span></div><div class="mb"><i style="left:${(s.mana+100)/2}%"></i></div>`;
+ $('#party').innerHTML=s.party.map(c=>carte(c,s.cur)).join('');
+ $('#en').innerHTML=s.en.length?'<div id="party">'+s.en.map(c=>carte(c,s.cur,1)).join('')+'</div>':'';
+ $('#log').innerHTML=s.log.map(l=>'<div>'+l+'</div>').join('');
+ const m=$('#menu');m.innerHTML='';
+ if(s.title){const h=document.createElement('div');h.className='t';h.textContent=s.title;m.appendChild(h);}
+ s.menu.forEach((l,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+l;b.onclick=()=>post({t:'pick',i,title:s.title});m.appendChild(b);});
+ const gm=$('#gm');gm.innerHTML='';
+ [...s.gm,['vue','Vue : '+(s.vue==='mj'?'MJ':'Joueur')]].forEach(([a,l])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>post({t:'gm',a});gm.appendChild(b);});
+ const pr=$('#prof');if(!pr.dataset.ok){pr.innerHTML=s.profils.map(p=>`<option value="${p[0]}">${p[1]} (PEGI ${p[2]})</option>`).join('');pr.dataset.ok=1;pr.onchange=()=>post({t:'gm',a:'profil',v:pr.value});}pr.value=s.profil;
+ $('#url').textContent=s.url||'(adresse en cours)';
+ const pd=$('#pads');pd.innerHTML='';
+ s.pads.forEach(p=>{const r=document.createElement('div');const sel=document.createElement('select');sel.appendChild(new Option('(aucun)',''));s.party.forEach((c,i)=>sel.appendChild(new Option(c.n,i)));sel.value=p.u==null?'':p.u;sel.onchange=()=>post({t:'gm',a:'assign',pad:p.id,u:sel.value});r.append('Téléphone '+p.n+' : ',sel);pd.appendChild(r);});
+ if(s.saisie&&!window._saisie){window._saisie=1;setTimeout(()=>{const v=prompt(s.saisie);post({t:'saisie',v:v||''});window._saisie=0;},10);}
+}
+async function boucle(){try{const r=await fetch('/etat-mj',{cache:'no-store'});const s=await r.json();if(s.v!==last){last=s.v;show(s);}}catch(e){}setTimeout(boucle,200);}
+boucle();
+const KD={arrowup:'u',z:'u',w:'u',arrowdown:'d',s:'d',arrowleft:'l',q:'l',a:'l',arrowright:'r',d:'r'};
+const held=new Set();
+setInterval(()=>{if(held.size)post({t:'keys',k:[...held]});},150);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(/^[1-9]$/.test(k)&&S&&S.menu[+k-1]!=null){post({t:'pick',i:+k-1,title:S.title});e.preventDefault();return;}
+ if(k==='enter'||k==='e'){post({t:'ok'});e.preventDefault();return;}
+ if(KD[k]){if(!held.has(KD[k])){held.add(KD[k]);post({t:'keys',k:[...held],tap:KD[k]});}e.preventDefault();}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(KD[k]){held.delete(KD[k]);post({t:'keys',k:[...held]});}});
+addEventListener('blur',()=>{held.clear();post({t:'keys',k:[]});});
+document.querySelectorAll('#pad button').forEach(b=>{b.onclick=()=>{const k=b.dataset.k;post({t:'keys',k:[k],tap:k});setTimeout(()=>post({t:'keys',k:[]}),250);};});
+</script></body></html>

@@ -1,0 +1,135 @@
+# -*- coding: utf-8 -*-
+"""Tests sans Unreal : python -m gsm.tests  (joue des parties completes automatiquement)."""
+import random, tempfile, sys
+from . import moteur as M, donnees as D
+from .ladonne import LaDonne
+
+def avancer(m, sec, dt=0.05):
+    for _ in range(int(sec / dt)):
+        m.tick(dt)
+
+def choisir(m, mots=('Attaquer', 'Continuer', 'Descendre', 'Combattre', 'Fouiller', 'Ressortir')):
+    for i, (l, f) in enumerate(m.MENU):
+        if any(l.startswith(x) for x in mots):
+            m.entree('mj', {'t': 'pick', 'i': i, 'title': m.MENUTITLE}); m.tick(0.01); return l
+    if m.MENU and m.mode in ('battle',):
+        m.entree('mj', {'t': 'pick', 'i': 0, 'title': m.MENUTITLE}); m.tick(0.01); return m.MENU and m.MENU[0][0]
+    return None
+
+def combat_auto(m, limite=4000):
+    n = 0
+    while m.mode == 'battle' and n < limite:
+        n += 1
+        if m.MENU:
+            titre = m.MENUTITLE
+            if titre == 'Déplacement':
+                m.entree('mj', {'t': 'pick', 'i': 0, 'title': titre})
+            elif titre.startswith('Tour de') and m.B and m.B.get('grid'):
+                c = m.B['cur']
+                if any(m.gd(c, e) <= 1 for e in m.B['en'] if e['hp'] > 0):
+                    m.entree('mj', {'t': 'pick', 'i': [l for l, _ in m.MENU].index('Attaquer'), 'title': titre})
+                else:
+                    m.entree('mj', {'t': 'pick', 'i': [l for l, _ in m.MENU].index('Attendre'), 'title': titre})
+            else:
+                choisir(m)
+        avancer(m, 0.6)
+    return n < limite
+
+def test_ladonne():
+    e = LaDonne(42)
+    d = e.creer_deck(1, ['Epees', 'Batons'], 'x')
+    assert len(d) == 12, len(d)  # 2 enseignes x 2..7 (6 cartes)
+    r = e.resoudre([{'valeur': 5, 'couleur': 'Epees'}, {'valeur': 5, 'couleur': 'Batons'}, {'valeur': 9, 'couleur': 'Epees'}], atout=3, sr=2, bonus_arme=4)
+    assert r['succes'] and r['main'] == 'Paire' and r['degats'] == 6, r
+    r = e.resoudre([{'valeur': 2, 'couleur': 'Epees'}, {'valeur': 7, 'couleur': 'Batons'}, {'valeur': 9, 'couleur': 'Epees'}], atout=3, niveau=1)
+    assert r['degre'] == 'fiasco' and r['rejet'] == 1, r
+    print('La Donne : OK')
+
+def test_partie(regime, grille=False, ld=False, graine=1):
+    random.seed(graine)
+    m = M.Moteur(tempfile.mkdtemp())
+    m.REGSEL = regime
+    m.LD['on'] = ld
+    # partie rapide
+    i = [l for l, _ in m.MENU].index('Partie rapide (groupe par défaut)')
+    m.entree('mj', {'t': 'pick', 'i': i, 'title': m.MENUTITLE}); m.tick(0.01)
+    assert m.mode == 'map' and len(m.G['party']) == 6
+    # deux telephones
+    m.entree('pad', {'t': 'join', 'id': 'A', 'n': 1}); m.entree('pad', {'t': 'join', 'id': 'B', 'n': 2}); m.tick(0.01)
+    assert m.PADS['A']['u'] == 0 and m.PADS['B']['u'] == 1
+    v = m.vue_pad('A'); assert v['unit']['n'] == m.G['party'][0]['name']
+    # combat force par le MJ
+    m.entree('mj', {'t': 'gm', 'a': 'grille' if grille else 'tpt'}); m.tick(0.01)
+    assert m.mode == 'battle'
+    assert combat_auto(m), 'combat bloque'
+    while m.mode == 'result':
+        choisir(m); avancer(m, 0.1)
+    if m.mode == 'scene' and m.MENUTITLE.startswith('Un nouveau'):
+        m.MENU[0][1](); m.MENU[0][1](); m.MENU[0][1](); avancer(m, 0.1)
+    # marcher jusqu'au village avec le joystick du telephone A
+    m.entree('mj', {'t': 'gm', 'a': 'familier'}); m.tick(0.01)
+    G = m.G
+    G['party'][0]['px'], G['party'][0]['py'] = D.VX + 2.5, D.VY + .5
+    m.G['x'], m.G['y'] = D.VX + 2, D.VY
+    for _ in range(80):
+        m.entree('pad', {'t': 'move', 'id': 'A', 'dx': -1, 'dy': 0}); m.tick(0.05)
+        if m.mode != 'map': break
+    if m.mode == 'battle':
+        assert combat_auto(m)
+        while m.mode == 'result': choisir(m); avancer(m, 0.1)
+    if m.mode == 'map':
+        m.enter_town()
+    assert m.mode == 'town', m.mode
+    labels = [l for l, _ in m.MENU]
+    for nom in ('Auberge', 'Boutique', 'Forge', 'Chaudron'):
+        assert any(l.startswith(nom) for l in labels), labels
+    G['gold'] = 500; G['ing'] = {'sauge': 2, 'menthe': 1, 'eclat': 1}
+    m.chaudron(); m.chaudron_pick(None)
+    m.MENU[[l for l, _ in m.MENU].index([l for l, _ in m.MENU if 'Sauge' in l][0])][1]()
+    m.MENU[[l for l, _ in m.MENU].index([l for l, _ in m.MENU if 'Menthe' in l][0])][1]()
+    assert G['inv'].get('elixir', 0) >= 1, G['inv']
+    m.town_menu(); m.MENU[0][1]()  # auberge
+    assert all(c['hp'] == c['mhp'] for c in G['party'])
+    m.forge(); m.MENU[0][1](); assert G['party'][0]['wa'] == 1
+    m.consignes(m.town_menu); m.MENU[0][1](); m.MENU[1][1]()  # compagnon 1 -> offensif
+    # Gouffre des Racines complet
+    m.to_map(); m.enter_gouffre()
+    salles = 0
+    for _ in range(40):
+        if m.mode == 'battle':
+            assert combat_auto(m); salles += 1
+        elif m.mode in ('scene', 'result'):
+            if m.MENUTITLE == 'Étage 1 terminé': break
+            if not choisir(m): m.MENU[0][1]()
+        elif m.mode in ('map', 'town', 'title'):
+            break
+        avancer(m, 0.2)
+    m.save()
+    return m, salles
+
+if __name__ == '__main__':
+    test_ladonne()
+    ok = 0
+    for regime in ('ko', 'adulte', 'cauchemar'):
+        for grille in (False, True):
+            for ld in (False, True):
+                for g in range(3):
+                    m, salles = test_partie(regime, grille, ld, g)
+                    ok += 1
+                    print('%-9s grille=%-5s donne=%-5s graine=%d -> mode=%-6s gouffre:%s salles=%d heros=%d or=%d' % (regime, grille, ld, g, m.mode, m.MENUTITLE or '-', salles, len(m.G['party']) if m.G else 0, m.G['gold'] if m.G else 0))
+    print('PARTIES JOUEES SANS ERREUR :', ok)
+
+def test_defaites():
+    for regime in ('ko', 'adulte', 'cauchemar'):
+        random.seed(7)
+        m = M.Moteur(tempfile.mkdtemp()); m.REGSEL = regime
+        m.new_game(); m.begin()
+        m.start_battle(False, {'list': [{'name': 'Dragon', 'g': 'D', 'hp': 9999, 'atk': 400, 'def': 50, 'spd': 30, 'xp': 1, 'gold': 1}]})
+        for c in m.G['party']: c['assist'] = True
+        assert combat_auto(m)
+        etat = m.mode
+        ombres = [c['name'] for c in (m.G or {}).get('party', []) if c.get('ombre')]
+        if m.MENU: m.MENU[0][1](); avancer(m, 0.2)
+        print('defaite %-9s -> %s puis %s | ombres=%s vacants=%s' % (regime, etat, m.mode + ':' + (m.MENUTITLE or ''), ombres, (m.G or {}).get('vacant')))
+
+test_defaites()

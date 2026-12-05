@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>G.S.M. Manette</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#14161c;color:#e8e8e8;font:16px/1.4 system-ui,sans-serif;touch-action:none;user-select:none}
+body{display:flex;flex-direction:column;padding:12px;gap:10px}
+#top{display:flex;justify-content:space-between;align-items:baseline}
+#who{font-size:20px;font-weight:700}
+#st{font-size:12px;color:#888}
+#stats{color:#bbb;font-size:14px}
+.bar{height:8px;background:#333;border-radius:4px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%}
+.hp i{background:#4caf50}.mp i{background:#4a90e2}.om i{background:#8e3b9b}
+#mana .mh{display:flex;justify-content:space-between;font-size:12px;color:#aaa}
+#mana .mb{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#8e3b9b,#333 50%,#d9b84a)}
+#mana .mb i{position:absolute;top:-3px;width:4px;height:16px;background:#fff;border-radius:2px;transform:translateX(-2px)}
+#rt{flex:1;display:none;align-items:center;justify-content:space-around}
+#stick{width:180px;height:180px;border-radius:50%;background:#1f232d;border:2px solid #333;position:relative;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#3a4257;border:2px solid #555}
+#A{width:110px;height:110px;border-radius:50%;font-size:34px;font-weight:700;background:#2b3140;color:#eee;border:2px solid #555}
+#tb{flex:1;display:none;flex-direction:column;gap:8px;overflow:auto}
+#tb .t{color:#f5c542;font-weight:700}
+#tb button{padding:16px;font-size:18px;background:#2b3140;color:#eee;border:1px solid #444;border-radius:8px;text-align:left}
+#wait{color:#888;text-align:center;padding:20px}
+#log{font-size:12px;color:#999;min-height:3em}
+</style></head><body>
+<div id="top"><span id="who">Manette</span><span id="st">connexion...</span></div>
+<div id="stats"></div>
+<div id="mana"></div>
+<div id="rt"><div id="stick"><div id="knob"></div></div><button id="A" type="button">A</button></div>
+<div id="tb"></div>
+<div id="wait"></div>
+<div id="log"></div>
+<script>
+const KIND={pj:'Personnage',assist:'Compagnon',familier:'Familier',invocation:'Invocation',associe:'Associé'};
+const id=(()=>{try{let v=localStorage.getItem('padid');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('padid',v);}return v;}catch(e){return Math.random().toString(36).slice(2,10);}})();
+const $=s=>document.querySelector(s);
+function post(m){m.id=id;fetch('/input',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m),keepalive:true}).catch(()=>{});}
+const stick=$('#stick'),knob=$('#knob');
+let vec={dx:0,dy:0},active=false,timer=null;
+function setVec(e){const r=stick.getBoundingClientRect();let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}if(m<0.15){dx=0;dy=0;}vec={dx,dy};knob.style.transform='translate('+(dx*55)+'px,'+(dy*55)+'px)';}
+stick.addEventListener('pointerdown',e=>{active=true;stick.setPointerCapture(e.pointerId);setVec(e);if(!timer)timer=setInterval(()=>post({t:'move',dx:vec.dx,dy:vec.dy}),100);});
+stick.addEventListener('pointermove',e=>{if(active)setVec(e);});
+function endStick(){active=false;vec={dx:0,dy:0};knob.style.transform='';if(timer){clearInterval(timer);timer=null;}post({t:'move',dx:0,dy:0});}
+stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
+$('#A').addEventListener('click',()=>post({t:'act'}));
+let last=-1,lastMenu='';
+function show(s){
+ const u=s.unit,rt=$('#rt'),tb=$('#tb'),wait=$('#wait');
+ $('#who').textContent=u?u.n:'Manette';
+ $('#stats').innerHTML=u?((KIND[u.k]||'')+(u.classe?' | '+u.classe:'')+' | N'+u.lv+(u.ombre?' | Ombre '+u.oh+'/'+u.omax:'')+'<div class="bar hp"><i style="width:'+(100*u.hp/u.mhp)+'%"></i></div>PV '+u.hp+'/'+u.mhp+'<div class="bar mp"><i style="width:'+(100*u.mp/Math.max(1,u.mmp))+'%"></i></div>PM '+u.mp+'/'+u.mmp):'';
+ $('#mana').innerHTML=(s.mana==null)?'':'<div class="mh"><span>Chaos</span><span>Ordre</span></div><div class="mb"><i style="left:'+((s.mana+100)/2)+'%"></i></div>';
+ $('#log').innerHTML=(s.log||[]).map(l=>'<div>'+l+'</div>').join('');
+ const mk=JSON.stringify(s.battle);
+ if(mk===lastMenu&&s.mode===rt.dataset.m)return;lastMenu=mk;rt.dataset.m=s.mode;
+ rt.style.display='none';tb.style.display='none';tb.innerHTML='';wait.textContent='';
+ if(!u){wait.textContent="En attente d'affectation par le MJ";return;}
+ if(s.mode==='battle'){
+  if(s.battle&&s.battle.cur===s.me){
+   if(s.battle.grille){rt.style.display='flex';}
+   tb.style.display='flex';
+   const t=document.createElement('div');t.className='t';t.textContent=s.battle.title+(s.battle.grille?' (joystick + A pour viser)':'');tb.appendChild(t);
+   s.battle.items.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>post({t:'pick',i:i,title:s.battle.title});tb.appendChild(b);});
+  }else wait.textContent='Tour des autres...';
+ }else if(s.mode==='map'){rt.style.display='flex';}
+ else wait.textContent=s.mode==='town'?'Le groupe est au village':'En attente du MJ...';
+}
+async function boucle(){
+ try{const r=await fetch('/etat-pad?id='+id,{cache:'no-store'});const s=await r.json();$('#st').textContent='connecté';if(s.v!==last){last=s.v;show(s);}}
+ catch(e){$('#st').textContent='reconnexion...';}
+ setTimeout(boucle,250);
+}
+boucle();
+</script></body></html>
