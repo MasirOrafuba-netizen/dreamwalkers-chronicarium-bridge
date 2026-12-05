@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-05 15:05 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-05 15:12 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -31,24 +31,21 @@ Beta test maison : serveur prive et local, noms officiels D&D conserves. Version
 - Collecte d'assets (Kenney, etc.), schema du Chronicarium, validation des noms (Orla, Lysa, Hodrik...), taches beta, prototype mini-jeu musou.
 - Corriger "+-" en "±" dans le doc de donjon.
 
-## Bilan 15:10
-- Marche (verifie 15:08) : serveur local, jeu (/), manette (/pad), hub (/hub) repondent. Assimilateur JSON en place.
-- Pas branche (volontairement reporte avant mise en ligne) : securite parentale (/parent donne 404), mode 18+ public, Ombres, generateur de personnage, plot armor.
-- Docs : Herboristerie/magitek/chaudron-doodle ecrits en "Propose". Depot GitHub a jour (TO-DO-NEXT.md). Depot toujours public.
+## Bilan 15:12
+- FAIT v2.2 : generateur de personnage (9 races, 12 classes officielles), mini-scenario Gouffre des Racines etage 1, sauvegarde/rechargement du groupe, manette /pad connectee. Teste en navigateur, aucune erreur. Zip livre : GSM-v2.2.zip (LANCER-Windows.bat / LANCER-Mac.command).
+- Reporte avant mise en ligne : securite parentale. Pas branche : Ombres, Cauchemar, plot armor, magitek.
+- Docs : Herboristerie/magitek/chaudron-doodle en "Propose". Depot GitHub public (a passer en prive par Samir).
 
-## Prochaine version : v2.2 "demo maison jouable" (corrigee 15:05)
-Decision Samir : la beta se joue entre adultes. Les barrieres (securite parentale, QR, alarmes, kawaii force pour enfants) sont posees AVANT toute mise en ligne, pas avant la beta.
-But : une partie complete de 20 min, sur ton PC + manettes telephone, noms officiels D&D, palette adulte disponible.
-1. Generateur de personnage simple (race + classe officielles, edition au choix).
-2. Boucle complete : hub, creation, exploration, combat sur grille, KO ou mort/Ombre selon le palier.
-3. Un mini-scenario : Gouffre des Racines, etage 1.
-4. Test reel manette telephone + corrections.
-5. Ombres et mode Cauchemar si le temps le permet, sinon v2.3.
-Avant mise en ligne (pas avant) : securite parentale branchee (/compte, /parent, QR, alarmes), mature18 reorganise pour le public, depot en prive, relecture des paliers.
+## Prochaine version : v2.3 "profondeur"
+1. Test reel par Samir sur son PC + manettes, retours.
+2. Ombres (mourir = devenir Ombre) et mode Cauchemar + plot armor PNJ.
+3. Etage 2 du Gouffre, butin et objets de classe.
+4. Magitek (Artificier officiel) comme classes jouables.
+5. Chaudron et doodle (craft), herboristerie.
+Avant mise en ligne (pas avant) : securite parentale (/compte, /parent, QR, alarmes), mature18 pour le public, depot prive, relecture des paliers.
 
-## Demo jouable : reponse honnete
-- Aujourd'hui : on peut lancer le jeu et la manette, mais pas encore une partie complete.
-- Estimation (un peu plus courte sans la securite parentale) : 1 a 2 grosses sessions de travail de ma part pour v2.2, si Samir teste sur son PC entre les deux. Pas de date ferme tant que l'etape 3 n'est pas testee.
+## Demo jouable : livree (v2.2)
+- Une partie de 20 min existe : creer le groupe, explorer, combattre, village, donjon, chef. A tester par Samir.
 
 ## Points ouverts
 - Le depot GitHub a ete presente a Antoine comme "prive" alors qu'il est public : a corriger.
