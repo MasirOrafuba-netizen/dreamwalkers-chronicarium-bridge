@@ -1,0 +1,1 @@
+{ "name": "dreamwalkers-chronicarium-bridge", "version": "0.1.0", "private": true, "description": "Pont d'echange JSON Dreamwalkers <-> Chronicarium", "scripts": { "test": "node --test test/bridge.test.js" }, "bin": { "bridge": "src/cli.js" } }
