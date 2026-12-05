@@ -56,3 +56,8 @@ Avant mise en ligne (pas avant) : securite parentale (/compte, /parent, QR, alar
 - Le depot GitHub a ete presente a Antoine comme "prive" alors qu'il est public : a corriger.
 - Push GitHub : regle (app installee, push par git direct OK, 15:02).
 - Limite honnete a rappeler : la securite parentale est une aide familiale, pas une securite dure.
+
+## Unreal (Samir a Unreal et Node sur sa machine)
+- 16:39 : Samir veut voir tout de suite. Acces au dossier d'installation Unreal (C:\Program Files\Epic Games) et a C:\Users\samir\Projects refuse par la validation automatique : a debloquer (Samir : "Add folder" dans l'appli Claude de son PC, ou autoriser la demande).
+- Pret : export-unreal/gsm-data.json (races, classes, comportements, alchimie) pour une DataTable Unreal.
+- Piste d'architecture : Unreal = affichage 3D ; le serveur Node actuel reste le moteur de regles (Unreal lui parle en HTTP/WebSocket), donc rien n'est perdu.
