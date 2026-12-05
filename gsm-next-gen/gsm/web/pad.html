@@ -23,6 +23,18 @@ body{display:flex;flex-direction:column;padding:12px;gap:10px}
 #tb{flex:1;display:none;flex-direction:column;gap:8px;overflow:auto}
 #tb .t{color:#f5c542;font-weight:700}
 #tb button{padding:16px;font-size:18px;background:#2b3140;color:#eee;border:1px solid #444;border-radius:8px;text-align:left}
+#ld{display:none;flex-direction:column;gap:8px}
+#ld .at{display:flex;gap:10px;align-items:center;background:#241d33;border:1px solid #6b5aa0;border-radius:8px;padding:8px}
+#ld .at b{font-size:30px;color:#f5c542;min-width:44px;text-align:center}
+#ld .mn{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ca{width:58px;height:84px;border-radius:7px;background:#f6f0e0;color:#222;border:2px solid #b8a77a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;padding:0}
+.ca small{font-size:22px;line-height:1}.ca img{width:100%;height:100%;object-fit:cover;border-radius:5px;pointer-events:none}.ca:has(img){padding:0;overflow:hidden}
+.ca.ch{border-color:#f5c542;box-shadow:0 0 0 3px #f5c542;transform:translateY(-6px)}
+.ca.t{background:#dfe9d6}
+.ca.Epees{color:#2d4f8a}.ca.Batons{color:#2f6b2f}.ca.Boucliers{color:#8a5a22}.ca.Deniers{color:#9a7a00}.ca.Parchemins{color:#6a3d8f}.ca.Coupes{color:#a02828}
+#ld .row{display:flex;gap:8px}#ld .row button{flex:1;padding:14px;font-size:17px;border-radius:8px;border:1px solid #444;background:#2b3140;color:#eee}
+#ld .row .go{background:#6b4f12;border-color:#f5c542}
+#ld .lb{font-size:13px;color:#aaa}
 #wait{color:#888;text-align:center;padding:20px}
 #log{font-size:12px;color:#999;min-height:3em}
 </style></head><body>
@@ -30,10 +42,30 @@ body{display:flex;flex-direction:column;padding:12px;gap:10px}
 <div id="stats"></div>
 <div id="mana"></div>
 <div id="rt"><div id="stick"><div id="knob"></div></div><button id="A" type="button">A</button></div>
+<div id="ld"></div>
 <div id="tb"></div>
 <div id="wait"></div>
 <div id="log"></div>
 <script>
+const ENS={Epees:'⚔️',Batons:'🦯',Boucliers:'🛡️',Deniers:'🪙',Parchemins:'📜',Coupes:'🍷',Terrain:'⛰️'};
+function carte(c,clic){const b=document.createElement('button');b.type='button';b.className='ca '+c.e+(c.choisie?' ch':'')+(c.e==='Terrain'?' t':'');b.innerHTML=c.img?'<img src="/cartes/'+c.img+'.png" alt="'+c.v+'" onerror="this.replaceWith(document.createTextNode(\''+c.v+'\'))">':c.v+'<small>'+(ENS[c.e]||'')+'</small>';if(clic)b.onclick=clic;else b.disabled=true;return b;}
+function rang(l,cs,clic){const d=document.createElement('div');d.className='mn';cs.forEach(c=>d.appendChild(carte(c,clic?()=>clic(c):null)));l.appendChild(d);}
+function donne(s){
+ const ld=$('#ld'),d=s.donne;ld.innerHTML='';ld.style.display='none';
+ if(!d||s.mode!=='battle'||!d.main)return false;
+ ld.style.display='flex';
+ if(d.atout){const a=document.createElement('div');a.className='at';a.innerHTML='<b>'+d.atout+'</b><div>Atout : tâche <b style="font-size:16px;color:#eee">'+d.palier+'</b><br>il faut '+d.requis+' · SR '+d.sr+'</div>';ld.appendChild(a);
+  const tp=document.createElement('div');tp.className='lb';tp.textContent='Tapis de '+d.joueur+' :';ld.appendChild(tp);rang(ld,d.tapis.concat(d.soutien).concat(d.table));}
+ const lb=document.createElement('div');lb.className='lb';
+ lb.textContent=d.moi_actif?'Ta main : touche 1 à 3 cartes à poser':d.je_soutiens?('Ta main : prête jusqu\'à 3 cartes à '+d.joueur+' (« j\'assure tes arrières »)'):'Ta main ('+d.pioche+' cartes dans la pioche)';
+ ld.appendChild(lb);
+ rang(ld,d.main,(d.moi_actif||d.je_soutiens)?(c=>post({t:'carte',c:c.id})):null);
+ if(d.moi_actif){const r=document.createElement('div');r.className='row';
+  const go=document.createElement('button');go.className='go';go.textContent='Abattre les cartes';go.onclick=()=>post({t:'abattre'});r.appendChild(go);
+  const i=(s.battle&&s.battle.items||[]).indexOf('Retour');if(i>=0){const b=document.createElement('button');b.textContent='Retour';b.onclick=()=>post({t:'pick',i:i,title:s.battle.title});r.appendChild(b);}
+  ld.appendChild(r);}
+ return !!(d.atout&&d.moi_actif);
+}
 const KIND={pj:'Personnage',assist:'Compagnon',familier:'Familier',invocation:'Invocation',associe:'Associé'};
 const id=(()=>{try{let v=localStorage.getItem('padid');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('padid',v);}return v;}catch(e){return Math.random().toString(36).slice(2,10);}})();
 const $=s=>document.querySelector(s);
@@ -53,17 +85,19 @@ function show(s){
  $('#stats').innerHTML=u?((KIND[u.k]||'')+(u.classe?' | '+u.classe:'')+' | N'+u.lv+(u.ombre?' | Ombre '+u.oh+'/'+u.omax:'')+'<div class="bar hp"><i style="width:'+(100*u.hp/u.mhp)+'%"></i></div>PV '+u.hp+'/'+u.mhp+'<div class="bar mp"><i style="width:'+(100*u.mp/Math.max(1,u.mmp))+'%"></i></div>PM '+u.mp+'/'+u.mmp):'';
  $('#mana').innerHTML=(s.mana==null)?'':'<div class="mh"><span>Chaos</span><span>Ordre</span></div><div class="mb"><i style="left:'+((s.mana+100)/2)+'%"></i></div>';
  $('#log').innerHTML=(s.log||[]).map(l=>'<div>'+l+'</div>').join('');
- const mk=JSON.stringify(s.battle);
+ const mk=JSON.stringify([s.battle,s.donne]);
  if(mk===lastMenu&&s.mode===rt.dataset.m)return;lastMenu=mk;rt.dataset.m=s.mode;
- rt.style.display='none';tb.style.display='none';tb.innerHTML='';wait.textContent='';
+ rt.style.display='none';tb.style.display='none';tb.innerHTML='';wait.textContent='';$('#ld').style.display='none';
  if(!u){wait.textContent="En attente d'affectation par le MJ";return;}
  if(s.mode==='battle'){
-  if(s.battle&&s.battle.cur===s.me){
+  const enDonne=donne(s);
+  if(enDonne){}
+  else if(s.battle&&s.battle.cur===s.me){
    if(s.battle.grille){rt.style.display='flex';}
    tb.style.display='flex';
    const t=document.createElement('div');t.className='t';t.textContent=s.battle.title+(s.battle.grille?' (joystick + A pour viser)':'');tb.appendChild(t);
    s.battle.items.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>post({t:'pick',i:i,title:s.battle.title});tb.appendChild(b);});
-  }else wait.textContent='Tour des autres...';
+  }else if(!(s.donne&&s.donne.je_soutiens))wait.textContent='Tour des autres...';
  }else if(s.mode==='map'){rt.style.display='flex';}
  else wait.textContent=s.mode==='town'?'Le groupe est au village':'En attente du MJ...';
 }

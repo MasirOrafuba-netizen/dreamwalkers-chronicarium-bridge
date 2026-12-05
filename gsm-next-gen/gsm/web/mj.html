@@ -59,6 +59,11 @@ function show(s){
  $('#en').innerHTML=s.en.length?'<div id="party">'+s.en.map(c=>carte(c,s.cur,1)).join('')+'</div>':'';
  $('#log').innerHTML=s.log.map(l=>'<div>'+l+'</div>').join('');
  const m=$('#menu');m.innerHTML='';
+ const ENS={Epees:'⚔️',Batons:'🦯',Boucliers:'🛡️',Deniers:'🪙',Parchemins:'📜',Coupes:'🍷',Terrain:'⛰️'};
+ const cs=l=>(l||[]).map(c=>c.img?`<img src="/cartes/${c.img}.png" title="${c.v} ${c.e}${c.de?' ('+c.de+')':''}" style="height:64px;border-radius:4px;margin:1px;vertical-align:middle">`:`<span style="display:inline-block;background:#f6f0e0;color:#222;border-radius:4px;padding:2px 5px;margin:1px;font-weight:700">${c.v}${ENS[c.e]||''}${c.de?' <small>('+c.de+')</small>':''}</span>`).join('');
+ if(s.donne&&s.donne.atout){const d=s.donne,b=document.createElement('div');b.style.cssText='background:#241d33;border:1px solid #6b5aa0;border-radius:6px;padding:6px;margin-bottom:4px';
+  b.innerHTML=`<b style="color:#f5c542;font-size:20px">Atout ${d.atout}</b> tâche ${d.palier}, il faut ${d.requis}, SR ${d.sr}<br>Tapis de ${d.joueur} : ${cs(d.tapis)} ${cs(d.soutien)} ${cs(d.table)}<br><small>Main de ${d.joueur} (visible ici seulement, pas sur la TV) :</small> ${cs(d.main)}`;m.appendChild(b);}
+ else if(s.donne&&s.donne.table&&s.donne.table.length){const b=document.createElement('div');b.innerHTML='Cartes terrain sur la table : '+cs(s.donne.table);m.appendChild(b);}
  if(s.title){const h=document.createElement('div');h.className='t';h.textContent=s.title;m.appendChild(h);}
  s.menu.forEach((l,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+l;b.onclick=()=>post({t:'pick',i,title:s.title});m.appendChild(b);});
  const gm=$('#gm');gm.innerHTML='';
@@ -66,6 +71,7 @@ function show(s){
  const pr=$('#prof');if(!pr.dataset.ok){pr.innerHTML=s.profils.map(p=>`<option value="${p[0]}">${p[1]} (PEGI ${p[2]})</option>`).join('');pr.dataset.ok=1;pr.onchange=()=>post({t:'gm',a:'profil',v:pr.value});}pr.value=s.profil;
  $('#url').textContent=s.url||'(adresse en cours)';
  const pd=$('#pads');pd.innerHTML='';
+ if(s.skins&&s.party.length){const sk=document.createElement('div');sk.innerHTML='<b>Skins des decks</b> ';s.party.forEach((c,i)=>{const sel=document.createElement('select');s.skins.forEach(k=>sel.appendChild(new Option(k,k)));sel.value=s.skin_de[i]||'base';sel.onchange=()=>post({t:'gm',a:'ld_skin',u:i,v:sel.value});sk.append(' '+c.n+' : ',sel);});pd.appendChild(sk);}
  s.pads.forEach(p=>{const r=document.createElement('div');const sel=document.createElement('select');sel.appendChild(new Option('(aucun)',''));s.party.forEach((c,i)=>sel.appendChild(new Option(c.n,i)));sel.value=p.u==null?'':p.u;sel.onchange=()=>post({t:'gm',a:'assign',pad:p.id,u:sel.value});r.append('Téléphone '+p.n+' : ',sel);pd.appendChild(r);});
  if(s.saisie&&!window._saisie){window._saisie=1;setTimeout(()=>{const v=prompt(s.saisie);post({t:'saisie',v:v||''});window._saisie=0;},10);}
 }

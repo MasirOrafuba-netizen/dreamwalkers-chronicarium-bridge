@@ -42,6 +42,8 @@ HAUTEUR_MONSTRE = {'Gelée': 95, 'Loup': 115, 'Loup noir': 125, 'Gobelin': 120, 
                    'Chef gobelin': 165, 'Brok (rival)': 140}
 # Effets visuels : Kenney Particle Pack (CC0), versions fond noir, affichees en mode additif (M_FX).
 FX = '/Game/GSM/FX'
+CARTES = '/Game/GSM/Cartes'   # cartes de La Donne (fabriquees : 6 enseignes x 2-10, Atouts 1-21, terrain, dos)
+DEGRE_TXT = {'fiasco': 'FIASCO', 'partiel': 'SUCCES PARTIEL', 'echec': 'ECHEC', 'net': 'SUCCES NET', 'majeur': 'SUCCES MAJEUR', 'critique': 'SUCCES CRITIQUE', 'triomphe': 'TRIOMPHE'}
 FX_TEX = {'phys': 'slash_02', 'pierce': 'trace_04', 'multi': 'slash_03', 'mag': 'magic_03', 'all': 'magic_05',
           'heal': 'twirl_02', 'ombre': 'smoke_04', 'touche': 'star_06', 'crit': 'flare_01', 'ko': 'smoke_07',
           'niveau': 'light_02', 'pm': 'circle_03', 'lance': 'magic_02'}
@@ -311,7 +313,10 @@ class Scene:
 
     def texture(self, nom):
         if nom not in self.textures:
-            self.textures[nom] = unreal.load_asset('%s/T_%s' % (UI, nom))
+            if nom.startswith('C_') or nom.startswith('S_'):
+                self.textures[nom] = unreal.load_asset('%s/%s' % (CARTES, nom))
+            else:
+                self.textures[nom] = unreal.load_asset('%s/T_%s' % (UI, nom))
         return self.textures[nom]
 
     def anim(self, modele, cle):
@@ -370,6 +375,20 @@ class Scene:
             self.texture(t)
         for _, ic in ICONE_MENU:
             self.texture('Icone_' + ic)
+        for e in ('Epees', 'Batons', 'Boucliers', 'Deniers', 'Parchemins', 'Coupes'):
+            for v in range(2, 11):
+                self.texture('C_%s_%d' % (e, v))
+        for a in range(1, 22):
+            self.texture('C_Atout_%d' % a)
+        for k in ('position', 'couverture', 'fetiche', 'instable', 'relais', 'camp', 'marque', 'barricade'):
+            self.texture('C_Terrain_' + k)
+        self.texture('C_Dos')
+        for skin in ('squall', 'kael', 'milo', 'trixelle', 'mitch'):
+            for e in ('Epees', 'Batons', 'Boucliers', 'Deniers', 'Parchemins', 'Coupes'):
+                for v in range(2, 11):
+                    self.texture('S_%s_%s_%d' % (skin, e, v))
+        for t in ('S_squall_Dos', 'S_kael_Dos', 'S_squall_Dos_Epees', 'S_squall_Dos_Batons', 'S_squall_Dos_Boucliers', 'S_squall_Dos_Deniers'):
+            self.texture(t)
         for cle, nom in FX_TEX.items():
             self.textures['fx_' + cle] = unreal.load_asset('%s/%s' % (FX, nom))
         return sum(1 for k, v in self.anims.items() if v)
@@ -577,7 +596,15 @@ class Scene:
             self.panneau('Fenetre_Journal', 0, 142, 572, 66)
             for i, l in enumerate(lignes):
                 self.ecrire(l[:95], -268, 160 - i * 18, 9.5)
-        if m.MENU and m.mode != 'map':
+        donne = m.vue_donne(None) if (m.DONNE and m.mode == 'battle') else None
+        abattue = getattr(self, 'donne_abattue', None)
+        if abattue and self.t - abattue['t0'] > 5.0:
+            abattue = self.donne_abattue = None
+        if donne and donne.get('atout'):
+            self.hud_donne(donne)
+        elif abattue and m.mode == 'battle':
+            self.hud_abattue(abattue)
+        elif m.MENU and m.mode != 'map':
             items = [l for l, _ in m.MENU[:9]]
             h = 40 + 24 * len(items)
             x0, y0 = 196, 92
@@ -615,6 +642,53 @@ class Scene:
             self.ecrire('Grimoire - System - Manette', 0, 45, 8.0, (230, 210, 170), centre=True)
         if m.net_url:
             self.ecrire('Manette : ' + m.net_url, 120, -166, 6.0, (127, 209, 255))
+
+    # ----- La Donne a l'ecran (TV) : l'Atout, le tapis ; jamais le contenu d'une main (CLAUDE.md, regle 5) -----
+    @staticmethod
+    def nom_carte(c):
+        if c.get('img'):
+            return c['img']
+        if c.get('e') == 'Terrain':
+            return 'C_Terrain_' + (c.get('id') or 'terrain:camp').split(':')[-1]
+        return 'C_%s_%d' % (c['e'], c['v'])
+
+    def cartes_en_ligne(self, cartes, y, larg=46, haut=64, x0=0.0):
+        pas = larg + 6
+        x = x0 - (len(cartes) - 1) * pas / 2.0
+        for c in cartes:
+            self.panneau(self.nom_carte(c), x, y, larg, haut, d=296.0)
+            x += pas
+
+    def hud_donne(self, d):
+        # fenetre de l'Atout, a droite
+        self.panneau('Fenetre_Menu', 196, 52, 214, 150, d=304.0)
+        self.panneau('C_Atout_%d' % d['atout'], 255, 52, 70, 98, d=296.0)
+        self.ecrire('LA DONNE', 96, 112, 11.0, (245, 197, 66))
+        self.ecrire('Atout %d' % d['atout'], 96, 88, 14.0, (255, 231, 161))
+        self.ecrire('Tache %s' % d['palier'], 96, 64, 9.0)
+        self.ecrire('Il faut : %s' % d['requis'], 96, 46, 9.0)
+        self.ecrire('SR %d' % d['sr'], 96, 28, 9.0)
+        phase = ('%s choisit 1 a 3 cartes' % d['joueur']) if d['phase'] == 'propres' else 'Les allies pretent leurs cartes'
+        self.ecrire(phase, 96, 6, 7.5, (180, 200, 255))
+        # le tapis : cartes posees + soutiens + terrain, face visible
+        tapis = d['tapis'] + d['soutien'] + d['table']
+        self.panneau('Fenetre_Ennemi', 0, -52, 330, 84, d=304.0)
+        self.ecrire('Tapis de %s   %d/3 + soutien %d/3' % (d['joueur'], len(d['tapis']), len(d['soutien']) + len(d['table'])), -155, -18, 7.5, (245, 197, 66))
+        if tapis:
+            self.cartes_en_ligne(tapis, -56)
+        # la main : seulement le dos des cartes
+        for i in range(d.get('nb_main', 0)):
+            self.panneau(d.get('dos') or 'C_Dos', -268 + i * 13, -52, 28, 40, d=297.0 - i * 0.05)
+
+    def hud_abattue(self, e):
+        cartes = [{'img': n} for n in e.get('imgs', [])] or ([{'v': v, 'e': ens} for v, ens in e.get('cartes', [])] + [{'v': v, 'e': ens} for v, ens in e.get('soutien', []) if ens != 'Terrain'])
+        self.panneau('Fenetre_Ennemi', 0, -40, 380, 108, d=304.0)
+        self.cartes_en_ligne(cartes, -48)
+        if e.get('atout'):
+            self.panneau('C_Atout_%d' % e['atout'], 162, -48, 46, 64, d=296.0)
+        ok = e.get('succes')
+        self.ecrire('%s : %s' % ((e.get('main') or '').upper(), DEGRE_TXT.get(e.get('degre'), e.get('degre', ''))), 0, 0, 13.0,
+                    (255, 220, 110) if ok else (255, 140, 140), centre=True)
 
     def grille(self, cellules, curseur):
         voulu = [(c, '#4a90e2') for c in cellules] + ([(curseur, '#f5c542')] if curseur else [])
@@ -713,9 +787,9 @@ class Scene:
 
     def lire_evenements(self):
         for e in self.m.evenements:
-            if e['t'] <= self.derniere_evt:
+            if e.get('n', 0) <= self.derniere_evt:
                 continue
-            self.derniere_evt = e['t']
+            self.derniere_evt = e.get('n', 0)
             x = self.unites.get(e.get('uid'))
             ty = e['type']
             if ty == 'attaque' and x:
@@ -751,9 +825,11 @@ class Scene:
                 for y in self.unites.values():
                     if not y['ennemi'] and not y['ko']:
                         self.jouer(y, 'victoire', False, True)
-            elif ty == 'donne' and x and x['loc'] is not None:
-                cartes = ' '.join('%s%s' % (v, c[0]) for v, c in e.get('cartes', []))
-                self.flottant(x['loc'] + V(0, 0, x['haut'] + 120), '%s  %s  (atout %s)' % (cartes, e.get('main'), e.get('atout')), '#ffe7a1', 30)
+            elif ty == 'donne':
+                # on garde la donne abattue a l'ecran quelques secondes (tapis + resultat)
+                self.donne_abattue = dict(e, t0=self.t, joueur=(self.m.G and next((u['name'] for u in self.m.G['party'] if u.get('uid') == e.get('uid')), '')) or '')
+                if x and x['loc'] is not None:
+                    self.effet(x['loc'] + V(0, 0, x['haut'] * 0.6), 'crit' if e.get('succes') else 'ko', 240, 0.7)
 
     def maj(self, dt):
         if not self.lier():

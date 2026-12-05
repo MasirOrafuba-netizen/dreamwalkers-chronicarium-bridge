@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-05 19:41 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-05 20:35 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -77,3 +77,18 @@ Code et audit dans `gsm-next-gen/` (ce depot). Le moteur v2.5 est porte en Pytho
 5. Ennemis supplementaires (chauve-souris, araignee, serpent...) deja importes : a relier au bestiaire quand Samir ajoute des rencontres.
 6. Exe autonome : seulement si Samir installe Visual Studio (gratuit).
 - A savoir : autoriser Unreal dans le pare-feu Windows pour les telephones ; deux fenetres Unreal ouvertes (MyProject et GSMNextGen), seule GSMNextGen sert.
+
+## G.S.M. Next Gen V1 - etat 20:35 : La Donne, skins, mini-jeux
+Details : `gsm-next-gen/LA-DONNE-SKINS-MINIJEUX.md`.
+- FAIT : La Donne au coeur du combat, selon REGLES.md v11 (moteur v11 traduit ligne a ligne, memes tirages que le JavaScript, regles de test.js passees). Main de 5, 1 a 3 cartes posees, jusqu'a 3 soutiens pretes depuis les telephones des autres, cartes terrain du MJ, Atout + SR, Rejet, fiasco, defausse et repioche. Enseignes ordonnees par les 6 caracteristiques D&D (tableau officiel SRD 5.2.1 par classe + bonus de race).
+- FAIT : cartes a l'ecran (TV : Atout, tapis, dos de la main ; telephone : sa main en images ; regie : tout). Deck de base d'apres le "deck a imprimer A4" du Drive. Skins des decks d'apres le Drive (modele : planche couleur de Squall) : Squall, Kael Vent des Cimes, Milo, Trixelle finalises ; Mitch au trait. Le MJ choisit la skin de chaque heros a la regie.
+- CORRIGE : evenements du meme instant ignores par la 3D (coups, soins, effets) : numerotes un par un.
+- A VALIDER par Samir : ordre des enseignes pour Artificier et classes magitek (pas de tableau officiel) ; compagnons qui jouent seuls leur meilleure combinaison ; ennemis en resolution classique (Cour pas encore ecrite) ; portee des cartes terrain ; Squall couleur ou Squall 2.0.
+- MANQUE dans le Drive : sprite couleur de Mitch, planche de deck de Skipp, dos Squall Parchemins et Coupes.
+- MINI-JEUX (mode "Mario Party", a part, hors ligne, pack de base) : garder Recolte et Timing ; ameliorer Alignement, Fusion, Pieges ; refaire dans Unreal Sequence, Memoire, Brute ; Alchimie et Quete personnelle restent en campagne. Reste a faire : le plateau (cases, des, pieces, etoiles), l'ordre des tours, le choix du mini-jeu, le classement.
+
+### Prochaines etapes (enchainees sans attendre)
+1. Servir les mini-jeux du v2.5 aux telephones depuis le serveur Unreal et renvoyer le resultat (Recolte, Timing d'abord).
+2. Plateau du mode Party dans Unreal (des Kenney CC0).
+3. Memoire en 3D avec les vraies cartes et skins.
+4. Combat en grille tactique avec La Donne, a l'ecran.

@@ -130,6 +130,28 @@ CLASSES = [
 ]
 
 
+# Les 6 caracteristiques D&D -> les 6 enseignes de La Donne (REGLES.md §1).
+# Tableau « Standard Array by Class » du SRD 5.2.1 (CC-BY 4.0) : FOR DEX CON INT SAG CHA.
+CARACS_CLASSE = {
+    'barbare': (15, 13, 14, 10, 12, 8), 'barde': (8, 14, 12, 13, 10, 15), 'clerc': (14, 8, 13, 10, 15, 12),
+    'druide': (8, 12, 14, 13, 15, 10), 'guerrier': (15, 14, 13, 8, 10, 12), 'moine': (12, 15, 13, 10, 14, 8),
+    'paladin': (15, 10, 13, 8, 12, 14), 'rodeur': (12, 15, 13, 8, 14, 10), 'roublard': (12, 15, 13, 14, 10, 8),
+    'ensorceleur': (10, 13, 14, 8, 12, 15), 'occultiste': (8, 14, 13, 12, 10, 15), 'magicien': (8, 12, 13, 15, 14, 10),
+}
+# Artificier (hors SRD) et classes magitek (Proposé) : pas de tableau officiel, a fixer par Samir.
+CARAC_ASI = (('FOR', 'str'), ('DEX', 'dex'), ('CON', 'con'), ('INT', 'int'), ('SAG', 'wis'), ('CHA', 'cha'))
+
+
+def caracs(u):
+    """6 caracteristiques D&D d'un personnage : tableau standard de sa classe + bonus de sa race. None si inconnu."""
+    base = CARACS_CLASSE.get(u.get('classe_id'))
+    if not base:
+        return None
+    r = next((x for x in RACES if x['n'] == u.get('race') or x['id'] == u.get('race')), None)
+    a = (r or {}).get('asi', {})
+    return {k: base[i] + a.get(cle, 0) + a.get('all', 0) for i, (k, cle) in enumerate(CARAC_ASI)}
+
+
 def par_id(liste, ident):
     for x in liste:
         if x['id'] == ident:

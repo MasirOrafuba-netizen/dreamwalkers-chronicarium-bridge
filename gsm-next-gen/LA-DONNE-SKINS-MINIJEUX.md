@@ -1,0 +1,93 @@
+# La Donne à l'écran, skins des decks, mini-jeux (mode « Mario Party »)
+
+G.S.M. Next Gen V1 · 5 décembre 2026, soir · tout ce qui est nouveau reste **Proposé** (veto de Samir)
+
+## 1. La Donne dans le jeu
+
+**Règles : REGLES.md v11 fait foi.** Le G.S.M. v2.5 utilisait un ancien moteur (La Donne v7.1) qui ne suivait plus les règles du 4/12. Exemples : palier 13-16 « Carré » au lieu de « Quinte », Valets et Dames dans les decks, 3 cartes tirées au hasard sans choix du joueur. Le moteur v11 de `dreamwalkers/laDonneEngine.js` est maintenant traduit ligne à ligne (`gsm/ladonne.py`). Il tire les mêmes cartes que la version JavaScript pour une même graine, et les règles de `test.js` passent (`gsm/tests_ladonne.py`). L'ancien moteur est gardé en réserve (`ladonne_v7.py`).
+
+**Ce qui se passe en combat (La Donne activée par défaut, le MJ peut repasser en classique) :**
+1. Le héros choisit « Attaquer » puis sa cible : un Atout (1 à 21) est retourné, le palier et la main exigée s'affichent, avec le SR (2 par défaut).
+2. Le joueur choisit **1 à 3 cartes de sa main de 5** sur son téléphone (ou à la régie).
+3. Les autres joueurs **prêtent jusqu'à 3 cartes** depuis leur propre téléphone (« j'assure tes arrières »).
+4. Les cartes terrain posées par le MJ comptent dans le soutien. Les permanentes restent sur la table, les éphémères partent avec la donne.
+5. « Abattre » : lecture de la main (§4), palier (§5), degré de réussite, dégâts = rang de la main + arme. Un 2 dans la donne fait monter le Rejet. Un 2 posé à cru donne un fiasco.
+6. Défausse et repioche : chacun revient à 5 cartes, y compris celui qui a prêté.
+
+**Enseignes (§1) selon D&D :** l'ordre des 6 enseignes suit les 6 caractéristiques du personnage. Ces caractéristiques viennent du tableau officiel « Standard Array by Class » du SRD 5.2.1, plus les bonus de race. Exemples : Guerrier humain = Épées puis Bâtons ; Magicien elfe = Deniers puis Bâtons ; Clerc nain = Parchemins puis Boucliers.
+
+**Qui voit quoi (règle 5 du CLAUDE.md) :**
+- **TV :** l'Atout, le tapis (cartes posées, soutiens, terrain) et le dos des cartes de la main, jamais leur face.
+- **Téléphone :** le joueur ne voit que sa main.
+- **Régie MJ :** elle voit tout.
+
+**Boutons MJ :** SR, « Retourner un autre Atout », « Poser une carte terrain », « Retirer les cartes terrain », skin de chaque deck.
+
+**À valider par Samir :**
+- **Ordre des enseignes sans tableau officiel :** l'Artificier (hors SRD) et les 3 classes magitek (Proposé) n'ont pas de tableau. Ces 4 classes gardent l'ancien ordre du v2.5.
+- **Compagnons :** ceux joués par le moteur posent eux-mêmes leur meilleure combinaison, sans soutien.
+- **Ennemis :** ils restent en résolution classique (la Cour en cartes n'est pas encore écrite, §8-§9).
+- **Portée des cartes terrain :** « ciblée » ou « zone » n'est pas encore distinguée ; une carte terrain posée compte pour la donne suivante.
+
+## 2. Les cartes
+
+**Deck de base :**
+- Mise en page reprise du « deck à imprimer A4 » du Drive : coins valeur + enseigne, cadre, grande valeur, art d'enseigne, nom, légende du domaine, 2 « MAUDIT ».
+- Atouts avec les noms du tarot du même fichier ; légendes des paliers selon REGLES v11.
+- 8 cartes terrain.
+- Briques reprises :
+  - dos : Kenney Boardgame Pack (CC0) ;
+  - icônes : game-icons.net (CC-BY 3.0) ;
+  - police : Cinzel (OFL).
+- Couleurs par enseigne pour l'écran (le deck papier reste à colorier à la main).
+
+**Skins (Drive de Samir)** : modèle = « Squall - Planche 1 à 9 - Couleur » : cadre au trait, sprite en couleur sur fond sombre, ronds pour l'enseigne.
+
+| Deck | Source | État |
+|---|---|---|
+| Squall | planches couleur 1-9 et 10 ; dos par enseigne (Épées, Bâtons, Boucliers, Deniers) | utilisé tel quel ; **manquent** les dos Parchemins et Coupes (le tableau peint « Squall dos deck » sert en attendant) |
+| Kael Vent des Cimes (Antoine) | planche au trait 1-9 + dos « Kael & Trixelle » + sprites couleur | finalisé sur le modèle Squall ; le 10 reprend le 9 (la planche va de 1 à 9) |
+| Milo (Oscar) | planche au trait 2-10 + sprites couleur | finalisé sur le modèle Squall |
+| Trixelle | planche « Deck Joker Trixelle » 2-10 + sprites « Mode Automne » | finalisé ; petites bavures d'ailes au découpage des sprites |
+| Mitch G. Frog | planche au trait 2-10 | **pas de sprite couleur dans le Drive** (seulement le portrait peint) : reste au trait |
+| Skipp (Ewan) | sprites couleur | **pas de planche de deck dans le Drive** : à créer |
+| Squall 2.0 | planche au trait 2-10 | non utilisée tant que tu n'as pas choisi entre Squall couleur et Squall 2.0 |
+
+Les planches Valets / Valet (Jacks) / Cavaliers (dossier Squall/Prototype) sont des figures : REGLES §8 les réserve à la Cour (PNJ), donc pas dans un deck joueur.
+
+**Inventaire complet des 6 personnages (Drive perso + partagé) :**
+- **Squall (Eric) :** fiche D&D (xml, pdf, mht), grimoire druide, sprites, planches, dos, « Le Vogue Froggy - Joker Squall », vidéos Frog 1 à 4 (Thousand Froggies), lore connu.
+- **Kael Vent des Cimes (Antoine) :** dossiers Antoine et Lore connu, `_Kael.docx`, feuille perso, « Création Kael », « Rêve kael », alphabet runique, illustrations Kael & Trixelle (4).
+- **Trixelle :** fiche PNJ (+ secret MJ), `_Trixelle.docx`, feuille perso, « Arbre d'évolution du Lien Éternel », sprites Mode Automne.
+- **Milo (Oscar) :** background, fiche PDF, illustration ChatGPT, sprites, deck.
+- **Mitch :** « MITCH G », « Projet Mitch », « Deck Caché de Mitch G », handout, fiche secret MJ, portrait peint, deck.
+- **Skipp (Ewan) :** Skipp.pdf, « La Lame de Lang'pendu », photo, sprites, lore connu.
+
+## 3. Mini-jeux pour le mode « Mario Party »
+
+Ce que demande le mode, d'après ta consigne : un mode à part, jouable hors ligne, inclus dans le pack de base.
+
+Ce qu'est un mini-jeu de party game : une partie courte (30 à 60 s), tout le monde joue en même temps sur son téléphone, la TV montre le classement, avec des chances égales.
+
+Les 10 mini-jeux du G.S.M. v2.5 (`assets/minijeux/minijeux.js`, contrat commun + déclenchement par tags) :
+
+| Mini-jeu | Verdict pour le mode Party | Pourquoi / quoi faire |
+|---|---|---|
+| Récolte (clicker) | **Garder** | Le mini-jeu « tape le plus vite » classique ; tourne déjà sur téléphone. Ajouter la course des scores sur la TV. |
+| Timing (jauge) | **Garder, petit ajout** | Simultané et juste ; le chrono tourne sur le téléphone, donc pas de souci de Wi-Fi. Ajouter un départ synchronisé et le classement par précision. |
+| Alignement (match-3) | **À améliorer** | Bon en campagne (récolte, craft). Pour la Party : 45 s, même grille de départ pour tous, meilleur score. |
+| Fusion (2048) | **À améliorer** | Trop long et trop de hasard. Pour la Party : 60 s, même graine pour tous. |
+| Pièges (démineur) | **À améliorer** | Solo et long. Pour la Party : champ commun, chacun son tour, celui qui touche un piège perd (« patate chaude »). |
+| Séquence (Simon) | **À revoir dans Unreal** | La suite doit s'afficher en grand sur la TV (lumières, sons) ; les téléphones servent de boutons. Élimination à la première erreur. |
+| Mémoire (paires) | **À revoir dans Unreal** | Tour par tour sur la TV avec les vraies cartes 3D (deck La Donne et skins) ; on vole les paires des autres. |
+| Brute (combat auto) | **À revoir dans Unreal** | Pas d'action du joueur : en Party, c'est un pari (« qui gagne ? ») et le duel se joue en 3D dans l'arène avec les modèles KayKit. |
+| Alchimie (Doodle God) | **Garder en campagne, pas en Party** | Recherche sans chrono ni adversaire. |
+| Quête personnelle (roguelike rot.js) | **Garder en campagne, pas en Party** | Quête longue en solo, base des DLC de PNJ (Skipp et la Lame). |
+
+**Manque pour le mode Party lui-même :**
+- le plateau (cases, dés, pièces, étoiles) ;
+- l'ordre des tours ;
+- le choix du mini-jeu ;
+- le classement final.
+
+Briques déjà récoltées : les dés du Kenney Boardgame Pack (CC0). Les mini-jeux « garder / améliorer » réutilisent tels quels le JavaScript du v2.5 sur les téléphones : le serveur n'a qu'à servir `minijeux.js` et recevoir le résultat.

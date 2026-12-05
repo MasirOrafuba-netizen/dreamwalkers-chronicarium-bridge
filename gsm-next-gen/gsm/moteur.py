@@ -13,7 +13,7 @@ from collections import deque
 from . import donnees as D
 from . import tactiques as TACT
 from . import alchimie as ALC
-from .ladonne import LaDonne
+from .ladonne import LaDonne, ordre_enseignes, TERRAIN as LD_TERRAIN, NOM_ENSEIGNE as LD_NOMS, TAILLE_MAIN as LD_MAIN, MAX_PROPRES as LD_PROPRES, MAX_SOUTIEN as LD_SOUTIEN
 from .profils import Profil, PROFILS
 from . import deplacement as DEP
 
@@ -34,6 +34,11 @@ def need(l):
 atk_of = lambda s: s['atk'] + 2 * (s.get('wa') or 0)
 def_of = lambda s: s['def'] + 2 * (s.get('wd') or 0)
 ENS_STAT = {'Epees': 'atk', 'Batons': 'spd', 'Boucliers': 'def', 'Deniers': 'mag'}
+# Skins de decks (planches du Drive de Samir, finalisees sur le modele de la planche couleur de Squall)
+SKINS_DECK = ['base', 'squall', 'kael', 'milo', 'trixelle', 'mitch']
+SKINS_DOS = {'squall', 'kael'}
+SKINS_DOS_ENSEIGNE = {'squall': ('Epees', 'Batons', 'Boucliers', 'Deniers')}
+LD_DEGRES = {'net': 'net', 'majeur': 'majeur', 'critique': 'critique', 'triomphe': 'triomphal'}
 MANA_REVEAL = 50
 SPEED = 4.2
 VW, VH = 15, 11
@@ -89,7 +94,8 @@ class Moteur:
         self.version = 0       # change a chaque modification visible
         self.REGSEL = self._lire_reglage('regime', 'ko')
         self.profil = Profil(self._lire_reglage('profil', 'soft16'))
-        self.LD = {'on': False, 'eng': None, 'decks': {}}
+        self.LD = {'on': bool(self._lire_reglage('ld', True)), 'eng': None, 'decks': {}, 'sr': 2, 'table': []}
+        self.DONNE = None      # donne en cours (La Donne, §3)
         self.saisie = None     # (titre, callback) quand le MJ doit taper un texte
         self.uid_n = 0
         self.net_url = ''
@@ -134,6 +140,8 @@ class Moteur:
 
     def evt(self, **e):
         e['t'] = self.horloge
+        self.n_evt = getattr(self, 'n_evt', 0) + 1
+        e['n'] = self.n_evt      # numero d'ordre : plusieurs evenements peuvent partager la meme heure
         self.evenements.append(e)
         if len(self.evenements) > 200:
             del self.evenements[:100]
@@ -286,6 +294,17 @@ class Moteur:
             i = int(m.get('i', -1))
             if cur_ok and m.get('title') == self.MENUTITLE and 0 <= i < len(self.MENU):
                 self.MENU[i][1]()
+        elif t == 'carte' and self.DONNE and p['u'] is not None and p['u'] < len(self.G['party']):
+            # La Donne sur le telephone : le joueur actif choisit ses cartes, les autres pretent les leurs (§3)
+            u = self.G['party'][p['u']]
+            ident = m.get('c')
+            if u is self.DONNE['c']:
+                if any(k['id'] == ident for k in self.ld_deck(u)['main']):
+                    self.ld_basculer(ident)
+            elif u in self.ld_allies(self.DONNE['c']):
+                self.ld_soutenir(u, ident)
+        elif t == 'abattre' and cur_ok and self.DONNE:
+            self.ld_abattre()
 
     def on_mj(self, m):
         """Ordres de la regie MJ (navigateur du PC)."""
@@ -317,6 +336,13 @@ class Moteur:
         if not self.G or self.VIEW != 'mj':
             return []
         b = [('ld', 'Résolution : ' + ('La Donne (cartes)' if self.LD['on'] else 'classique'))]
+        if self.LD['on']:
+            b.append(('ld_sr', 'SR de la donne : %d' % (self.DONNE['sr'] if self.DONNE else self.LD.get('sr', 2))))
+            if self.DONNE:
+                b.append(('ld_atout', "Retourner un autre Atout (%d)" % self.DONNE['atout']))
+            b.append(('ld_terrain', 'Poser une carte terrain (%d sur la table)' % len(self.LD.get('table', []))))
+            if self.LD.get('table'):
+                b.append(('ld_retirer', 'Retirer les cartes terrain'))
         if self.mode == 'map':
             b += [('tpt', 'Tour par tour'), ('grille', 'Tactique (grille)')]
         if self.mode == 'battle':
@@ -328,8 +354,38 @@ class Moteur:
         return b
 
     def gm_action(self, a, m=None):
-        if a == 'ld':
+        if a == 'ld_sr':
+            sr = (self.DONNE['sr'] if self.DONNE else self.LD.get('sr', 2)) % 10 + 1
+            sr = max(2, sr)
+            self.LD['sr'] = sr
+            if self.DONNE:
+                self.DONNE['sr'] = sr
+                self.ld_menu()
+            self.say('SR de la donne : %d.' % sr)
+        elif a == 'ld_atout' and self.DONNE:
+            self.DONNE['atout'] = self.ld_eng().tirer_atout()
+            p = self.ld_eng().palier(self.DONNE['atout'])
+            self.evt(type='atout', uid=self.DONNE['c']['uid'], atout=self.DONNE['atout'], palier=p['nom'])
+            self.say("Le MJ retourne un autre Atout : %d, tâche %s (%s)." % (self.DONNE['atout'], p['nom'], p['req']))
+            self.ld_menu()
+        elif a == 'ld_skin' and m and self.G:
+            try:
+                u = self.G['party'][int(m.get('u'))]
+            except (TypeError, ValueError, IndexError):
+                u = None
+            if u and m.get('v') in SKINS_DECK:
+                self.G.setdefault('skins', {})[u['name']] = m.get('v')
+                self.say('Deck de %s : skin %s.' % (u['name'], m.get('v')))
+        elif a == 'ld_terrain':
+            self.ld_poser_terrain()
+        elif a == 'ld_retirer':
+            self.LD['table'] = []
+            self.say('Le MJ retire les cartes terrain de la table.')
+            if self.DONNE:
+                self.ld_menu()
+        elif a == 'ld':
             self.LD['on'] = not self.LD['on']
+            self._ecrire_reglage('ld', self.LD['on'])
             self.say('Résolution des attaques : ' + ('La Donne.' if self.LD['on'] else 'classique.'))
         elif a == 'tpt' and self.mode == 'map':
             self.start_battle()
@@ -704,6 +760,7 @@ class Moteur:
 
     # ---------- Combat au tour par tour ----------
     def start_battle(self, grid=False, custom=None):
+        self.DONNE = None
         z = self.zone_of()
         sc = 1 + 0.15 * z
         n = 0 if custom else rnd(1, clamp(1 + z // 2 + (1 if random.random() < .4 else 0), 1, 3))
@@ -1276,50 +1333,224 @@ class Moteur:
         self.render()
         self.menu([('Continuer', self.to_map)])
 
-    # ---------- La Donne ----------
-    def ld_deck(self, c):
-        d = self.LD['decks'].get(c['name'])
-        if not d or d['lv'] != c['lv']:
-            ordre = sorted(ENS_STAT.keys(), key=lambda e: -c[ENS_STAT[e]])
-            d = {'lv': c['lv'], 'pioche': self.LD['eng'].creer_deck(c['lv'], ordre, c['name']), 'defausse': []}
-            self.LD['decks'][c['name']] = d
-        return d
-
-    def ld_attack(self, c, t):
+    # ---------- La Donne (v11, REGLES.md fait foi) ----------
+    def ld_eng(self):
         if not self.LD['eng']:
             self.LD['eng'] = LaDonne()
-        eng = self.LD['eng']
-        d = self.ld_deck(c)
-        main = []
-        for _ in range(3):
+        return self.LD['eng']
+
+    def ld_deck(self, c):
+        """§2 : deck du personnage (enseignes dans l'ordre de ses stats) + sa main de 5 cartes (§3)."""
+        eng = self.ld_eng()
+        d = self.LD['decks'].get(c['name'])
+        if not d or d['lv'] != c['lv']:
+            car = D.caracs(c)
+            if car:   # §1 : majeure = meilleure caracteristique D&D, mineure = la deuxieme
+                ordre = ordre_enseignes(car)
+            else:     # classe sans tableau officiel (Artificier, magitek Proposé) : ancien ordre du v2.5, a valider
+                ordre = sorted(ENS_STAT.keys(), key=lambda e: -c[ENS_STAT[e]])
+            d = {'lv': c['lv'], 'pioche': eng.creer_deck(c['lv'], ordre, c['name']), 'defausse': [], 'main': []}
+            self.LD['decks'][c['name']] = d
+        while len(d['main']) < LD_MAIN:   # la main est toujours de 5 cartes
             k = eng.piocher(d)
-            if k:
-                main.append(k)
-        d['defausse'].extend(main)
-        r = eng.resoudre(main, atout=eng.tirer_atout(), sr=2, bonus_arme=atk_of(c), niveau=c['lv'])
-        txt = '%s tire %s : %s (atout %d, palier %s) ' % (c['name'], ' '.join(str(k['valeur']) + k['couleur'][0] for k in main), r['main'], r['atout'], r['palier'])
-        if r['degre'] in ('fiasco', 'echec_tactique', 'deux_inverse'):
-            txt += ': %s, %s.' % (r['degre'], r['effet'])
+            if not k:
+                break
+            d['main'].append(k)
+        return d
+
+    @staticmethod
+    def carte_txt(k):
+        if k.get('terrain'):
+            return '%s (%d)' % (k['nom'], k['valeur'])
+        return '%d %s' % (k['valeur'], LD_NOMS.get(k['enseigne'], k['enseigne']))
+
+    def ld_allies(self, c):
+        return [u for u in self.G['party'] if u is not c and u['hp'] > 0 and not u.get('perdu') and not u.get('ombre')]
+
+    def ld_ouvrir(self, c, t):
+        """§3 étape 1 : un Atout est retourné, le SR est fixé ; le joueur choisit ses cartes."""
+        eng = self.ld_eng()
+        self.ld_deck(c)
+        for u in self.ld_allies(c):
+            self.ld_deck(u)
+        atout = eng.tirer_atout()
+        self.DONNE = {'c': c, 't': t, 'atout': atout, 'sr': self.LD.get('sr', 2), 'propres': [], 'soutien': [], 'phase': 'propres'}
+        p = eng.palier(atout)
+        self.evt(type='atout', uid=c['uid'], atout=atout, palier=p['nom'])
+        self.say("%s : l'Atout %d est retourné. Tâche %s, il faut %s (SR %d)." % (c['name'], atout, p['nom'], p['req'], self.DONNE['sr']))
+        self.ld_menu()
+
+    def ld_titre(self):
+        D_ = self.DONNE
+        p = self.ld_eng().palier(D_['atout'])
+        return 'La Donne : Atout %d, %s (%s, SR %d) · tapis %d/3 + soutien %d/3' % (
+            D_['atout'], p['nom'], p['req'], D_['sr'], len(D_['propres']), len(D_['soutien']) + len(self.ld_terrain_table()))
+
+    def ld_menu(self):
+        D_ = self.DONNE
+        if not D_:
+            return
+        c = D_['c']
+        d = self.ld_deck(c)
+        it = []
+        if D_['phase'] == 'propres':
+            for k in d['main']:
+                it.append((('[X] ' if k['id'] in D_['propres'] else '[ ] ') + self.carte_txt(k), (lambda k=k: self.ld_basculer(k['id']))))
+            if D_['propres']:
+                it.append(('Soutien des alliés', lambda: self.ld_phase('soutien')))
+                it.append(('Abattre les cartes', self.ld_abattre))
         else:
-            txt += (': %s, %d dégâts sur %s.' % (r['degre'], r['degats'], t['name'])) if r['succes'] else (': %s%s.' % (r['degre'], (', %d dégât' % r['degats']) if r['degats'] else ''))
+            for u in self.ld_allies(c):
+                for k in self.ld_deck(u)['main']:
+                    pris = any(s['id'] == k['id'] for s in D_['soutien'])
+                    it.append((('[X] ' if pris else '[ ] ') + u['name'] + ' : ' + self.carte_txt(k), (lambda u=u, k=k: self.ld_soutenir(u, k['id']))))
+            it.append(('Abattre les cartes', self.ld_abattre))
+            it.append(('Mes cartes', lambda: self.ld_phase('propres')))
+        it.append(('Retour', self.ld_annuler))
+        self.menu(it, self.ld_titre())
+
+    def ld_phase(self, ph):
+        self.DONNE['phase'] = ph
+        self.ld_menu()
+
+    def ld_basculer(self, ident):
+        """§3 étape 2 : 1 à 3 cartes de sa main."""
+        P = self.DONNE['propres']
+        if ident in P:
+            P.remove(ident)
+        elif len(P) < LD_PROPRES:
+            P.append(ident)
+        self.ld_menu()
+
+    def ld_place_soutien(self):
+        return LD_SOUTIEN - len(self.ld_terrain_table())
+
+    def ld_soutenir(self, u, ident):
+        """§3 étape 3 : un allié prête une carte de sa propre main (au plus 3 soutiens en tout)."""
+        S = self.DONNE['soutien']
+        deja = next((s for s in S if s['id'] == ident), None)
+        if deja:
+            S.remove(deja)
+        elif len(S) < self.ld_place_soutien() and any(k['id'] == ident for k in self.ld_deck(u)['main']):
+            S.append({'id': ident, 'de': u['name']})
+        self.ld_menu()
+
+    def ld_terrain_table(self):
+        return self.LD.setdefault('table', [])[:LD_SOUTIEN]
+
+    def ld_annuler(self):
+        self.DONNE = None
+        self._retour_tour()
+
+    def ld_auto(self, c):
+        """Compagnon géré par le moteur : il pose la meilleure combinaison de 1 à 3 cartes de sa main."""
+        eng = self.ld_eng()
+        d = self.ld_deck(c)
+        atout = eng.tirer_atout()
+        terr = self.ld_terrain_table()
+        meilleur = None
+        from itertools import combinations
+        for n in range(1, LD_PROPRES + 1):
+            for combo in combinations(d['main'], n):
+                r = eng.resoudre(list(combo), list(terr), atout=atout, sr=self.LD.get('sr', 2))
+                note = (r['succes'], r['degre'] != 'fiasco', r['rang'], -r['rejet'], -n)
+                if meilleur is None or note > meilleur[0]:
+                    meilleur = (note, [k['id'] for k in combo])
+        return atout, meilleur[1] if meilleur else []
+
+    def ld_abattre(self):
+        D_ = self.DONNE
+        if not D_ or not D_['propres']:
+            return
+        self.DONNE = None
+        self.ld_resoudre(D_['c'], D_['t'], D_['atout'], D_['sr'], D_['propres'], D_['soutien'])
+        self.after_act()
+
+    def ld_resoudre(self, c, t, atout, sr, propres_ids, soutien):
+        """§3 étapes 4-5, §5, §6 : lecture de la donne, dégâts, Rejet, défausse et repioche."""
+        eng = self.ld_eng()
+        d = self.ld_deck(c)
+        propres = [k for k in d['main'] if k['id'] in propres_ids]
+        cartes_soutien, donneurs = [], []
+        for s in soutien:
+            u = next((x for x in self.G['party'] if x['name'] == s['de']), None)
+            if not u:
+                continue
+            du = self.ld_deck(u)
+            k = next((x for x in du['main'] if x['id'] == s['id']), None)
+            if k:
+                cartes_soutien.append(k)
+                donneurs.append((u, du, k))
+        terr = self.ld_terrain_table()
+        r = eng.resoudre(propres, cartes_soutien + terr, atout=atout, sr=sr, bonus_arme=atk_of(c))
+        self.evt(type='attaque', uid=c['uid'], cible=t['uid'], k='phys')
+        # défausse : ses cartes vont dans sa défausse, les soutiens retournent chez celui qui les a donnés
+        for k in propres:
+            d['main'].remove(k)
+            d['defausse'].append(k)
+        for u, du, k in donneurs:
+            du['main'].remove(k)
+            du['defausse'].append(k)
+            self.ld_deck(u)              # il repioche aussitôt pour revenir à 5
+        self.LD['table'] = [k for k in self.LD.get('table', []) if k.get('duree') == 'permanente']   # l'éphémère part avec la donne
+        self.ld_deck(c)                  # le joueur repioche jusqu'à 5
+        txt = '%s abat %s' % (c['name'], ', '.join(self.carte_txt(k) for k in propres))
+        if cartes_soutien or terr:
+            txt += ' + soutien %s' % ', '.join(['%s (%s)' % (self.carte_txt(k), u['name']) for u, _, k in donneurs] + [self.carte_txt(k) for k in terr])
+        txt += ' : %s. ' % r['main']
+        dg = r['degats']
+        if r['degre'] == 'fiasco':
+            txt += 'Fiasco : un 2 posé à cru, aucun effet.'
+        elif r['succes']:
+            txt += 'Succès %s : %d dégâts sur %s.' % (LD_DEGRES.get(r['degre'], r['degre']), dg, t['name'])
+        elif r['degre'] == 'partiel':
+            txt += 'Succès partiel : ça passe avec une faille, 1 dégât.'
+        else:
+            txt += 'Échec : il fallait %s.' % r['requis']
+        if r['regule']:
+            txt += ' Le Totem régulateur annule le fiasco.'
+        if r['bonusEnseigne']:
+            txt += ' Trois cartes de la même enseigne : au MJ de raconter le bonus.'
         if r['rejet']:
             self.G['rejet'] = self.G.get('rejet', 0) + 1
-            txt += ' Le Rejet du plan monte (%d).' % self.G['rejet']
-        self.evt(type='donne', uid=c['uid'], cartes=[[k['valeur'], k['couleur']] for k in main], main=r['main'], atout=r['atout'], degre=r['degre'])
-        return r['degats'], txt
+            txt += ' Un 2 dans la donne : le Rejet du plan monte (%d).' % self.G['rejet']
+        self.evt(type='donne', uid=c['uid'], imgs=[self.image_carte(k) for k in propres + cartes_soutien + terr],
+                 cartes=[[k['valeur'], k['enseigne']] for k in propres],
+                 soutien=[[k['valeur'], k['enseigne']] for k in cartes_soutien] + [[k['valeur'], 'Terrain'] for k in terr],
+                 main=r['main'], atout=r['atout'], palier=r['palier'], degre=r['degre'], succes=r['succes'], cible=t['uid'])
+        if dg:
+            self.hit(t, dg)
+        self.say(txt + ((' (' + self.profil.ko_txt() + ')') if t['hp'] <= 0 else ''))
+        if dg:
+            self.fx(t, dg)
+        return r
+
+    def ld_poser_terrain(self):
+        """§3 : le MJ pose une carte de son deck terrain commun sur la table."""
+        eng = self.ld_eng()
+        pile = self.LD.get('pile_terrain')
+        if not pile:
+            pile = self.LD['pile_terrain'] = eng.melanger([dict(k, id='terrain:' + k['cle'], enseigne='Terrain', terrain=True) for k in LD_TERRAIN])
+        k = pile.pop()
+        self.LD.setdefault('table', []).append(k)
+        self.say('Le MJ pose la carte terrain %s (%d, %s, portée %s).' % (k['nom'], k['valeur'], k['duree'], k['portee']))
+        if self.DONNE:
+            self.ld_menu()
 
     def do_attack(self, c, t):
-        self.evt(type='attaque', uid=c['uid'], cible=t['uid'], k='phys')
         if self.LD['on']:
-            d, txt = self.ld_attack(c, t)
-            self.hit(t, d)
-            self.say(txt + ((' (' + self.profil.ko_txt() + ')') if t['hp'] <= 0 else ''))
-            self.fx(t, d)
-        else:
-            d = self.calc(c, t)
-            self.hit(t, d)
-            self.say(self.narr(c, t, d))
-            self.fx(t, d)
+            if c.get('assist') or not self.B or self.B.get('cur') is not c:
+                atout, ids = self.ld_auto(c)
+                self.ld_resoudre(c, t, atout, self.LD.get('sr', 2), ids, [])
+                self.after_act()
+            else:
+                self.ld_ouvrir(c, t)
+            return
+        self.evt(type='attaque', uid=c['uid'], cible=t['uid'], k='phys')
+        d = self.calc(c, t)
+        self.hit(t, d)
+        self.say(self.narr(c, t, d))
+        self.fx(t, d)
         self.after_act()
 
     # ---------- Combat sur grille ----------
@@ -1766,9 +1997,58 @@ class Moteur:
                 cur = next(i for i, u in enumerate(self.G['party']) if u is self.B['cur'])
                 bt = {'cur': cur, 'title': self.MENUTITLE, 'items': [i[0] for i in self.MENU], 'grille': bool(self.B.get('grid') and self.B.get('sel'))}
             u = self.G['party'][me] if (self.G and me is not None and me < len(self.G['party'])) else None
-            return {'mode': self.mode, 'me': me, 'unit': self._unite_vue(u) if u else None, 'battle': bt,
+            return {'mode': self.mode, 'me': me, 'unit': self._unite_vue(u) if u else None, 'battle': bt, 'donne': self.vue_donne(u),
                     'mana': self.G['mana'] if (self.G and abs(self.G['mana']) >= MANA_REVEAL) else None,
                     'log': self.LOG[-3:], 'v': self.version}
+
+    def vue_donne(self, u=None, tout=False):
+        """Ce qu'on montre de La Donne. Un joueur ne voit que SA main (CLAUDE.md, regle 5) ; la TV ne voit que le tapis."""
+        if not self.G or not self.LD['on']:
+            return None
+        D_ = self.DONNE
+        r = {'table': [self._carte_vue(k) for k in self.ld_terrain_table()], 'sr': self.LD.get('sr', 2)}
+        if D_:
+            p = self.ld_eng().palier(D_['atout'])
+            c = D_['c']
+            main_c = self.ld_deck(c)['main']
+            r.update({'joueur': c['name'], 'atout': D_['atout'], 'palier': p['nom'], 'requis': p['req'], 'sr': D_['sr'], 'phase': D_['phase'],
+                      'tapis': [self._carte_vue(k) for k in main_c if k['id'] in D_['propres']],
+                      'soutien': [dict(self._carte_vue(k), de=s['de']) for s in D_['soutien'] for x in self.G['party'] if x['name'] == s['de']
+                                  for k in self.ld_deck(x)['main'] if k['id'] == s['id']],
+                      'nb_main': len(main_c), 'dos': self.image_dos(c['name'], (D.caracs(c) and ordre_enseignes(D.caracs(c))[0]))})
+            r['moi_actif'] = u is c
+            r['je_soutiens'] = bool(u is not None and u is not c and u in self.ld_allies(c))
+        if u is not None and u['hp'] > 0:
+            dk = self.ld_deck(u)
+            pris = set(D_['propres']) | {s['id'] for s in D_['soutien']} if D_ else set()
+            r['main'] = [dict(self._carte_vue(k), choisie=k['id'] in pris) for k in dk['main']]
+            r['pioche'] = len(dk['pioche'])
+        return r
+
+    def skin_de(self, nom):
+        return ((self.G or {}).get('skins') or {}).get(nom, 'base')
+
+    def image_carte(self, k):
+        """Nom de l'image d'une carte : terrain, ou face du deck avec la skin de son proprietaire."""
+        if k.get('terrain') or k.get('enseigne') == 'Terrain':
+            return 'C_Terrain_' + k['id'].split(':')[-1]
+        if k.get('totem'):
+            return 'C_Dos'
+        skin = self.skin_de(k['id'].split(':')[0])
+        if skin != 'base':
+            return 'S_%s_%s_%d' % (skin, k['enseigne'], k['valeur'])
+        return 'C_%s_%d' % (k['enseigne'], k['valeur'])
+
+    def image_dos(self, nom, enseigne=None):
+        skin = self.skin_de(nom)
+        if skin == 'base':
+            return 'C_Dos'
+        if enseigne and skin in SKINS_DOS_ENSEIGNE and enseigne in SKINS_DOS_ENSEIGNE[skin]:
+            return 'S_%s_Dos_%s' % (skin, enseigne)
+        return 'S_%s_Dos' % skin if skin in SKINS_DOS else 'C_Dos'
+
+    def _carte_vue(self, k):
+        return {'id': k['id'], 'v': k['valeur'], 'e': k['enseigne'], 'nom': k.get('nom'), 'duree': k.get('duree'), 'img': self.image_carte(k)}
 
     def vue_mj(self):
         with self.verrou:
@@ -1782,6 +2062,8 @@ class Moteur:
                     'regime': D.REGIMES.get(self.reg() if G else self.REGSEL, {}).get('n'), 'vue': self.VIEW,
                     'profil': self.profil.courant, 'profils': [[k, v['label'], v['pegi']] for k, v in PROFILS.items()],
                     'gm': self.gm_boutons(), 'ld': self.LD['on'],
+                    'donne': self.vue_donne(self.DONNE['c'] if self.DONNE else None),
+                    'skins': SKINS_DECK, 'skin_de': [self.skin_de(c['name']) for c in G['party']] if G else [],
                     'pads': [{'id': k, 'n': p['n'], 'u': p['u']} for k, p in self.PADS.items()],
                     'saisie': self.saisie[0] if self.saisie else None, 'url': self.net_url,
                     'grille': bool(self.B and self.B.get('grid') and self.B.get('sel')),

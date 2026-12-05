@@ -1,36 +1,106 @@
 # -*- coding: utf-8 -*-
-"""Moteur La Donne v7.1 : traduction ligne a ligne de laDonneEngine.js (non modifie, non reordonne)."""
-import random
+"""Moteur La Donne v11 : traduction ligne a ligne de dreamwalkers/laDonneEngine.js (v11).
+SOURCE DE VERITE : REGLES.md (v11, 4 decembre 2026). Chaque regle renvoie a sa section (§).
+Decisions de Samir du 4/12/2026 : 6 enseignes, donne 3+3, 6 paliers, mains classees par probabilite,
+le Fou hors mecanique, progression 1-20 calee sur le SRD 5.2.1.
+L'ancien moteur v7.1 (celui du GSM v2.5) est garde dans ladonne_v7.py comme reserve de pieces."""
+import time
 
+# §1 : 6 enseignes = 6 caracteristiques
 ENSEIGNES = ['Epees', 'Batons', 'Boucliers', 'Deniers', 'Parchemins', 'Coupes']
-RANGS = {0: 'Aucune carte', 1: 'Hauteur seule', 2: 'Paire', 3: 'Double paire', 4: 'Brelan', 5: 'Quinte', 6: 'Full', 7: 'Carre', 8: 'Quinte flush'}
+STAT_ENSEIGNE = {'FOR': 'Epees', 'DEX': 'Batons', 'CON': 'Boucliers', 'INT': 'Deniers', 'SAG': 'Parchemins', 'CHA': 'Coupes'}
+NOM_ENSEIGNE = {'Epees': 'Épées', 'Batons': 'Bâtons', 'Boucliers': 'Boucliers', 'Deniers': 'Deniers',
+                'Parchemins': 'Parchemins', 'Coupes': 'Coupes', 'Terrain': 'Terrain', 'Totem': 'Totem'}
+
+# §4 : rangs par probabilite reelle
+RANGS = {0: 'Aucune carte', 1: 'Hauteur seule', 2: 'Paire', 3: 'Double paire', 4: 'Brelan',
+         5: 'Quinte', 6: 'Full', 7: 'Carre', 8: 'Quinte flush'}
+
+# §5 : 6 paliers de l'Atout. rang = main minimum. Le palier facile exige en plus paire >= SR.
 PALIERS = [
-    {'max': 4, 'nom': 'facile', 'req': 'Paire >= SR', 'ok': lambda e, sr: e['rang'] > 2 or (e['rang'] == 2 and e['paire'] >= sr)},
-    {'max': 8, 'nom': 'normale', 'req': 'Double paire', 'ok': lambda e, sr: e['rang'] >= 3},
-    {'max': 12, 'nom': 'complexe', 'req': 'Brelan ou mieux', 'ok': lambda e, sr: e['rang'] >= 4},
-    {'max': 16, 'nom': 'difficile', 'req': 'Carre', 'ok': lambda e, sr: e['rang'] >= 7},
-    {'max': 20, 'nom': 'heroique', 'req': 'Full / Quinte', 'ok': lambda e, sr: e['rang'] >= 5},
-    {'max': 21, 'nom': 'impossible', 'req': 'Quinte flush 6-10', 'ok': lambda e, sr: e['qf610']},
+    {'max': 4, 'nom': 'facile', 'rang': 2, 'req': 'Paire >= SR'},
+    {'max': 8, 'nom': 'normale', 'rang': 3, 'req': 'Double paire'},
+    {'max': 12, 'nom': 'complexe', 'rang': 4, 'req': 'Brelan'},
+    {'max': 16, 'nom': 'difficile', 'rang': 5, 'req': 'Quinte'},
+    {'max': 20, 'nom': 'heroique', 'rang': 6, 'req': 'Full'},
+    {'max': 21, 'nom': 'impossible', 'rang': 8, 'req': 'Quinte flush 6-10'},
 ]
-INTRO = [1, 1, 5, 11, 17, 19]
+
+# §3
+MAX_PROPRES, MAX_SOUTIEN, TAILLE_MAIN = 3, 3, 5
+
+# §2 : niveau d'arrivee de chaque enseigne, dans l'ordre majeure, mineure, 3e... 6e
+ARRIVEE = [1, 1, 5, 11, 17, 19]
 
 
-def tier(n):
-    return 4 if n >= 17 else 3 if n >= 11 else 2 if n >= 5 else 1
+def rng(seed):
+    """mulberry32 : deterministe, rejouable (memes tirages que la version JavaScript)."""
+    a = [int(seed) & 0xFFFFFFFF]
+
+    def imul(x, y):
+        return (x * y) & 0xFFFFFFFF
+
+    def suivant():
+        a[0] = (a[0] + 0x6D2B79F5) & 0xFFFFFFFF
+        t = a[0]
+        t = imul(t ^ (t >> 15), t | 1)
+        t ^= (t + imul(t ^ (t >> 7), t | 61)) & 0xFFFFFFFF
+        return ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296
+    return suivant
+
+
+def ordre_enseignes(stats=None):
+    """Ordre des enseignes d'un personnage : stats decroissantes, egalites dans l'ordre FOR DEX CON INT SAG CHA."""
+    stats = stats or {}
+    st = []
+    for i, k in enumerate(STAT_ENSEIGNE):
+        try:
+            v = float(stats[k])
+        except (KeyError, TypeError, ValueError):
+            v = 10
+        st.append((k, i, v))
+    st.sort(key=lambda x: (-x[2], x[1]))
+    return [STAT_ENSEIGNE[k] for k, _, _ in st]
+
+
+def valeur_max(rang_enseigne, niveau):
+    """Plus haute valeur de chaque enseigne au niveau donne (0 = pas encore dans le deck). §2"""
+    arrivee = ARRIVEE[rang_enseigne]
+    if niveau < arrivee:
+        return 0
+    if arrivee >= 17:
+        return 10                            # 5e et 6e enseignes arrivent completes
+    return min(10, 7 + (niveau - arrivee))   # 2-7 a l'arrivee, +1 valeur par niveau jusqu'a 10
+
+
+def _quinte(valeurs):
+    """plus haute serie de 5 valeurs consecutives dans un ensemble (0 si aucune)"""
+    v = sorted(valeurs)
+    run, haut = 1, 0
+    for i in range(1, len(v)):
+        run = run + 1 if v[i] == v[i - 1] + 1 else 1
+        if run >= 5:
+            haut = v[i]
+    return haut
 
 
 class LaDonne:
     def __init__(self, graine=None):
-        self.rand = random.Random(graine).random
+        self.rand = rng(int(time.time() * 1000) if graine is None else graine)
 
-    def melanger(self, c):
-        p = list(c)
+    def melanger(self, cartes):
+        p = list(cartes)
         for i in range(len(p) - 1, 0, -1):
             j = int(self.rand() * (i + 1))
             p[i], p[j] = p[j], p[i]
         return p
 
-    def creer_deck(self, niveau=1, ordre=ENSEIGNES, proprio='x', joker=None):
+    def creer_deck(self, niveau=1, ordre=ENSEIGNES, proprio='x', totem=None):
+        """§2 : deck d'un personnage. ordre = enseignes de la majeure a la 6e. totem = {nom, type, sfx}"""
+        try:
+            n = max(1, min(20, int(niveau)))
+        except (TypeError, ValueError):
+            n = 1
         o = []
         for e in ordre:
             if e in ENSEIGNES and e not in o:
@@ -39,116 +109,126 @@ class LaDonne:
             if e not in o:
                 o.append(e)
         deck = []
-
-        def add(ens, v, tete=None):
-            c = {'id': proprio + ':' + ens[:3] + str(tete or v), 'valeur': v, 'couleur': ens}
-            if tete:
-                c['tete'] = tete
-            deck.append(c)
         for i, ens in enumerate(o):
-            if niveau < INTRO[i]:
-                continue
-            vmax = min(10, 6 + niveau) if i < 2 else (min(10, 7 + niveau - INTRO[i]) if i < 4 else 10)
-            for v in range(2, vmax + 1):
-                add(ens, v)
-            if niveau >= (10 if i else 9):
-                add(ens, 11, 'Valet')
-            if niveau >= (16 if i else 15):
-                add(ens, 12, 'Dame')
-            if not i and niveau >= 18:
-                add(ens, 13, 'Roi')
-        if joker:
-            deck.append({'id': proprio + ':joker', 'valeur': 0, 'couleur': 'Totem', 'joker': True, 'nom': joker.get('nom'), 'sfx': joker.get('sfx'), 'ens': joker.get('ens')})
+            for v in range(2, valeur_max(i, n) + 1):
+                deck.append({'id': proprio + ':' + ens[:3] + str(v), 'valeur': v, 'enseigne': ens})
+        if totem:
+            deck.append({'id': proprio + ':totem', 'valeur': 0, 'enseigne': 'Totem', 'totem': True,
+                         'nom': totem.get('nom'), 'type': totem.get('type'), 'sfx': totem.get('sfx')})
         return self.melanger(deck)
 
     def piocher(self, p):
+        """p = {'pioche', 'defausse'}"""
         if not p['pioche']:
             p['pioche'] = self.melanger(p['defausse'])
             p['defausse'] = []
         return p['pioche'].pop() if p['pioche'] else None
 
-    def _base(self, std):
-        cnt, col = {}, {}
+    def evaluer(self, cartes):
+        """§4 : meilleure main contenue dans la donne (jusqu'a 6 cartes). Le Totem ne compte pas."""
+        tout = list(cartes or [])[:MAX_PROPRES + MAX_SOUTIEN]
+        std = [c for c in tout if not c.get('totem') and isinstance(c.get('valeur'), int) and c['valeur'] >= 2]
+        totems = [c for c in tout if c.get('totem')]
+        base = {'rang': 0, 'nom': RANGS[0], 'paire': 0, 'contientDeux': False, 'deuxACru': False, 'totems': totems,
+                'enseigne3': False, 'qf610': False}
+        if not std:
+            return base
+        cnt, par_ens = {}, {}
         for c in std:
             cnt[c['valeur']] = cnt.get(c['valeur'], 0) + 1
-            col[c['couleur']] = col.get(c['couleur'], 0) + 1
-        occ = sorted(cnt.values(), reverse=True) + [0, 0]
-        vals = sorted(cnt.keys())
-        suite = len(vals) >= 3 and len(vals) == len(std) and all(i == 0 or v == vals[i - 1] + 1 for i, v in enumerate(vals))
-        flush = len(std) >= 3 and any(n == len(std) for n in col.values())
+            par_ens.setdefault(c['enseigne'], set()).add(c['valeur'])
+        vals = sorted(cnt)
+        occ = sorted(cnt.values(), reverse=True)
+        nb_paires = len([x for x in occ if x >= 2])
+        qf_haut = max([0] + [_quinte(s) for e, s in par_ens.items() if e != 'Terrain'])
         rang = 1
-        if suite and flush:
+        if qf_haut:
             rang = 8
-        elif occ[0] == 4:
+        elif occ[0] >= 4:
             rang = 7
-        elif occ[0] == 3 and occ[1] == 2:
-            rang = 6
-        elif suite:
+        elif occ[0] >= 3 and nb_paires >= 2:
+            rang = 6   # brelan + paire (ou deux brelans)
+        elif _quinte(vals):
             rang = 5
-        elif occ[0] == 3:
+        elif occ[0] >= 3:
             rang = 4
-        elif occ[0] == 2 and occ[1] == 2:
+        elif nb_paires >= 2:
             rang = 3
-        elif occ[0] == 2:
+        elif nb_paires == 1:
             rang = 2
-        pr = [v for v in vals if cnt[v] >= 2]
-        return {'rang': rang, 'paire': pr[-1] if pr else 0, 'valeurMax': vals[-1] if vals else 0,
-                'couleur3': any(n >= 3 for n in col.values()),
-                'qf610': rang == 8 and len(std) == 5 and vals[0] == 6}
-
-    def evaluer(self, cartes, niveau=1):
-        cs = list(cartes or [])[:5]
-        jokers = [c for c in cs if c.get('joker')]
-        std = [c for c in cs if not c.get('joker')]
-        if not cs:
-            return {'rang': 0, 'nom': RANGS[0], 'contientDeux': False, 'deuxACru': False, 'paire': 0, 'valeurMax': 0, 'qf610': False, 'apotheose': False, 'totem': False, 'couleur3': False}
-        best = [self._base(std)]
-        apo = False
-
-        def essayer(arr):
-            r = self._base(arr)
-            if r['rang'] > best[0]['rang'] or (r['rang'] == best[0]['rang'] and r['valeurMax'] > best[0]['valeurMax']):
-                best[0] = r
-                return True
-            return False
-        j = next((x for x in jokers if x.get('ens')), None)
-        if j:
-            for v in range(2, 14):
-                essayer(std + [{'valeur': v, 'couleur': j['ens']}])
-        if niveau >= 17:
-            tetes = sorted(set(c['valeur'] for c in std if c['valeur'] > 10))
-            for i, c in enumerate(std):
-                if c['valeur'] == 2:
-                    for v in tetes:
-                        if essayer([dict(x, valeur=v) if k == i else x for k, x in enumerate(std)]):
-                            apo = True
+        paires = [v for v in vals if cnt[v] >= 2]
         contient_deux = any(c['valeur'] == 2 for c in std)
-        r = dict(best[0])
-        r.update({'nom': RANGS[r['rang']], 'contientDeux': contient_deux, 'deuxACru': contient_deux and r['rang'] == 1, 'apotheose': apo, 'totem': bool(jokers)})
-        return r
+        return {'rang': rang, 'nom': RANGS[rang], 'paire': paires[-1] if paires else 0, 'contientDeux': contient_deux,
+                'deuxACru': contient_deux and rang == 1, 'totems': totems, 'qf610': qf_haut == 10,
+                'enseigne3': any(e != 'Terrain' and len([c for c in std if c['enseigne'] == e]) >= 3 for e in par_ens)}
 
     def tirer_atout(self):
+        """§5 : le Fou (0) n'existe pas mecaniquement, l'Atout va de 1 a 21"""
         return 1 + int(self.rand() * 21)
 
     def palier(self, atout):
         for p in PALIERS:
             if atout <= p['max']:
                 return p
-        return PALIERS[5]
+        return PALIERS[-1]
 
-    def resoudre(self, cartes, atout, sr=2, bonus_arme=0, niveau=1):
-        e = self.evaluer(cartes, niveau)
+    def resoudre(self, propres, soutien=None, atout=None, sr=2, bonus_arme=0):
+        """§3 + §5 + §6 : resout une donne. propres = 1 a 3 cartes du joueur ; soutien = 0 a 3 cartes posees par d'autres."""
+        soutien = [] if soutien is None else soutien
+        if not isinstance(propres, list) or len(propres) < 1 or len(propres) > MAX_PROPRES:
+            raise ValueError('1 a %d cartes de sa main' % MAX_PROPRES)
+        if not isinstance(soutien, list) or len(soutien) > MAX_SOUTIEN:
+            raise ValueError('au plus %d cartes de soutien' % MAX_SOUTIEN)
+        if not isinstance(atout, int) or atout < 1 or atout > 21:
+            raise ValueError('Atout 1 a 21')
+        e = self.evaluer(propres + soutien)
         p = self.palier(atout)
-        ok, effet = False, None
-        if e['deuxACru']:
-            t = tier(niveau)
-            degre = 'fiasco' if t == 1 else 'deux_inverse' if t == 3 else 'echec_tactique'
-            effet = ("attaque d'opportunite ou perte d'action bonus" if t == 1 else
-                     "le MJ relance la main d'un PNJ ou annule une capacite legendaire mineure" if t == 3 else 'pas de riposte ennemie')
+        regulateur = any(t.get('type') == 'REGULATOR' for t in e['totems'])
+        ok, regule = False, False
+        if e['deuxACru'] and not regulateur:
+            degre = 'fiasco'
         else:
-            ok = p['ok'](e, sr)
+            regule = e['deuxACru'] and regulateur
+            if p['rang'] == 8:
+                ok = e['qf610']
+            else:
+                ok = e['rang'] >= p['rang'] and not (p['rang'] == 2 and e['rang'] == 2 and e['paire'] < sr)
             degre = (('triomphe' if e['rang'] >= 8 else 'critique' if e['rang'] >= 6 else 'majeur' if e['rang'] >= 3 else 'net') if ok
-                     else ('partiel' if e['rang'] == 1 else 'echec'))
-        return {'degre': degre, 'succes': ok, 'effet': effet, 'main': e['nom'], 'rang': e['rang'], 'palier': p['nom'], 'requis': p['req'], 'atout': atout,
-                'degats': (e['rang'] + bonus_arme) if ok else (1 if degre == 'partiel' else 0),
-                'rejet': 1 if e['contientDeux'] else 0, 'bonusCouleur': e['couleur3'], 'totem': e['totem'], 'apotheose': e['apotheose']}
+                     else ('partiel' if e['rang'] <= 1 else 'echec'))
+        degats = e['rang'] + bonus_arme if ok else (1 if degre == 'partiel' else 0)
+        return {'degre': degre, 'succes': ok, 'main': e['nom'], 'rang': e['rang'], 'palier': p['nom'], 'requis': p['req'],
+                'atout': atout, 'sr': sr, 'degats': degats, 'rejet': 1 if e['contientDeux'] else 0, 'regule': regule,
+                'bonusEnseigne': e['enseigne3'], 'totems': [t.get('nom') for t in e['totems']]}
+
+    def combat(self, cartes_a, cartes_d, bonus_arme=0):
+        """Duel oppose (PNJ avec une main) : meme lecture que la donne."""
+        a, d = self.evaluer(cartes_a), self.evaluer(cartes_d)
+        rejet = (1 if a['contientDeux'] else 0) + (1 if d['contientDeux'] else 0)
+        vainqueur, degats = None, 0
+        if a['deuxACru'] and d['deuxACru']:
+            vainqueur = None
+        elif a['deuxACru']:
+            vainqueur, degats = 'defenseur', d['rang']
+        elif d['deuxACru']:
+            vainqueur, degats = 'attaquant', a['rang'] + bonus_arme
+        elif a['rang'] > d['rang']:
+            vainqueur, degats = 'attaquant', a['rang'] + bonus_arme
+        elif d['rang'] > a['rang']:
+            vainqueur = 'defenseur'
+        else:
+            vainqueur, degats = 'attaquant', max(1, (a['rang'] + bonus_arme) // 2)
+        return {'vainqueur': vainqueur, 'degats': degats, 'mainA': a['nom'], 'mainD': d['nom'],
+                'fiascoA': a['deuxACru'], 'fiascoD': d['deuxACru'], 'rejet': rejet}
+
+
+# §3 : deck terrain commun du MJ (repris de la v6.5 et du deck a imprimer). valeur 4-10, sans enseigne de joueur.
+TERRAIN = [
+    {'cle': 'position', 'nom': 'Position avantageuse', 'valeur': 9, 'duree': 'permanente', 'portee': 'ciblee'},
+    {'cle': 'couverture', 'nom': 'Couverture', 'valeur': 8, 'duree': 'permanente', 'portee': 'zone'},
+    {'cle': 'fetiche', 'nom': 'Fetiche de fortune', 'valeur': 7, 'duree': 'ephemere', 'portee': 'ciblee'},
+    {'cle': 'instable', 'nom': 'Terrain instable', 'valeur': 5, 'duree': 'ephemere', 'portee': 'zone'},
+    {'cle': 'relais', 'nom': "Relais d'allie", 'valeur': 6, 'duree': 'ephemere', 'portee': 'ciblee'},
+    {'cle': 'camp', 'nom': 'Camp retranche', 'valeur': 10, 'duree': 'permanente', 'portee': 'ciblee'},
+    {'cle': 'marque', 'nom': 'Marque du plan', 'valeur': 4, 'duree': 'ephemere', 'portee': 'zone'},
+    {'cle': 'barricade', 'nom': 'Barricade', 'valeur': 8, 'duree': 'permanente', 'portee': 'zone'},
+]

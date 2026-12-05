@@ -16,13 +16,33 @@ def choisir(m, mots=('Attaquer', 'Continuer', 'Descendre', 'Combattre', 'Fouille
         m.entree('mj', {'t': 'pick', 'i': 0, 'title': m.MENUTITLE}); m.tick(0.01); return m.MENU and m.MENU[0][0]
     return None
 
+def jouer_donne(m):
+    """Joueur automatique de La Donne : 1 a 3 cartes, parfois un soutien, puis abattre."""
+    titre = m.MENUTITLE
+    labels = [l for l, _ in m.MENU]
+    D_ = m.DONNE
+    if D_['phase'] == 'propres' and len(D_['propres']) < random.randint(1, 3):
+        libres = [i for i, l in enumerate(labels) if l.startswith('[ ] ')]
+        if libres:
+            m.entree('mj', {'t': 'pick', 'i': random.choice(libres), 'title': titre}); m.tick(0.01); return
+    if D_['phase'] == 'propres' and random.random() < .5 and 'Soutien des alliés' in labels:
+        m.entree('mj', {'t': 'pick', 'i': labels.index('Soutien des alliés'), 'title': titre}); m.tick(0.01)
+        titre = m.MENUTITLE; labels = [l for l, _ in m.MENU]
+        libres = [i for i, l in enumerate(labels) if l.startswith('[ ] ')]
+        if libres:
+            m.entree('mj', {'t': 'pick', 'i': random.choice(libres), 'title': titre}); m.tick(0.01)
+            titre = m.MENUTITLE; labels = [l for l, _ in m.MENU]
+    m.entree('mj', {'t': 'pick', 'i': labels.index('Abattre les cartes'), 'title': titre}); m.tick(0.01)
+
 def combat_auto(m, limite=4000):
     n = 0
     while m.mode == 'battle' and n < limite:
         n += 1
         if m.MENU:
             titre = m.MENUTITLE
-            if titre == 'Déplacement':
+            if m.DONNE:
+                jouer_donne(m)
+            elif titre == 'Déplacement':
                 m.entree('mj', {'t': 'pick', 'i': 0, 'title': titre})
             elif titre.startswith('Tour de') and m.B and m.B.get('grid'):
                 c = m.B['cur']
@@ -36,13 +56,7 @@ def combat_auto(m, limite=4000):
     return n < limite
 
 def test_ladonne():
-    e = LaDonne(42)
-    d = e.creer_deck(1, ['Epees', 'Batons'], 'x')
-    assert len(d) == 12, len(d)  # 2 enseignes x 2..7 (6 cartes)
-    r = e.resoudre([{'valeur': 5, 'couleur': 'Epees'}, {'valeur': 5, 'couleur': 'Batons'}, {'valeur': 9, 'couleur': 'Epees'}], atout=3, sr=2, bonus_arme=4)
-    assert r['succes'] and r['main'] == 'Paire' and r['degats'] == 6, r
-    r = e.resoudre([{'valeur': 2, 'couleur': 'Epees'}, {'valeur': 7, 'couleur': 'Batons'}, {'valeur': 9, 'couleur': 'Epees'}], atout=3, niveau=1)
-    assert r['degre'] == 'fiasco' and r['rejet'] == 1, r
+    from . import tests_ladonne  # noqa: F401  (toutes les regles de REGLES.md)
     print('La Donne : OK')
 
 def test_partie(regime, grille=False, ld=False, graine=1):

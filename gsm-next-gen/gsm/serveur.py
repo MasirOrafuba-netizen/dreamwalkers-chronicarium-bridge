@@ -4,6 +4,7 @@
   http://<IP du PC>:8090/pad   : manette, a ouvrir sur le telephone (meme wifi)
 Le serveur ne decide rien : il transmet au moteur, qui fait autorite."""
 import json
+import re
 import os
 import socket
 import threading
@@ -12,6 +13,8 @@ from urllib.parse import urlparse, parse_qs
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(ICI, 'web')
+# images des cartes de La Donne (base + skins), servies aux telephones
+CARTES = os.path.normpath(os.path.join(ICI, '..', '..', '..', 'Sources_CC0', 'cartes'))
 PORT = 8090
 
 
@@ -86,6 +89,18 @@ def fabriquer(moteur):
                 if not self._local():
                     return self._envoi(403, '{}')
                 return self._envoi(200, json.dumps(moteur.vue_mj(), ensure_ascii=False))
+            if p.startswith('/cartes/'):
+                nom = p[len('/cartes/'):]
+                if re.fullmatch(r'[A-Za-z0-9_]+\.png', nom) and os.path.isfile(os.path.join(CARTES, nom)):
+                    with open(os.path.join(CARTES, nom), 'rb') as f:
+                        data = f.read()
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'image/png')
+                    self.send_header('Cache-Control', 'max-age=3600')
+                    self.send_header('Content-Length', str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
             return self._envoi(404, 'introuvable', 'text/plain')
 
         def do_POST(self):
@@ -95,7 +110,7 @@ def fabriquer(moteur):
                 m = json.loads(self.rfile.read(min(n, 100000)) or b'{}')
             except Exception:
                 return self._envoi(400, '{}')
-            if u.path == '/input' and isinstance(m, dict) and m.get('t') in ('move', 'act', 'pick') and isinstance(m.get('id'), str):
+            if u.path == '/input' and isinstance(m, dict) and m.get('t') in ('move', 'act', 'pick', 'carte', 'abattre') and isinstance(m.get('id'), str):
                 moteur.entree('pad', m)
                 return self._envoi(200, '{}')
             if u.path == '/mj' and self._local() and isinstance(m, dict):
