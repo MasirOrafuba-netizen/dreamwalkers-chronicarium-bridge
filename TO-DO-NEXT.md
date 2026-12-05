@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-05 15:02 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-05 15:10 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -31,7 +31,25 @@ Beta test maison : serveur prive et local, noms officiels D&D conserves. Version
 - Collecte d'assets (Kenney, etc.), schema du Chronicarium, validation des noms (Orla, Lysa, Hodrik...), taches beta, prototype mini-jeu musou.
 - Corriger "+-" en "±" dans le doc de donjon.
 
+## Bilan 15:10
+- Marche (verifie 15:08) : serveur local, jeu (/), manette (/pad), hub (/hub) repondent. Assimilateur JSON en place.
+- Pas branche : securite parentale (/parent donne 404), mode 18+ public, Ombres, generateur de personnage, plot armor.
+- Docs : Herboristerie/magitek/chaudron-doodle ecrits en "Propose". Depot GitHub a jour (TO-DO-NEXT.md). Depot toujours public.
+
+## Prochaine version : v2.2 "demo maison jouable"
+But : une partie complete de 20 min, sur ton PC + manettes telephone, noms officiels D&D.
+1. Brancher la securite parentale (serveur + /parent + QR) et la tester.
+2. Generateur de personnage simple (race + classe officielles, edition au choix).
+3. Boucle complete : hub, creation, exploration, combat sur grille, KO (soft16) ou mort/Ombre (adulte, cauchemar).
+4. Un mini-scenario : Gouffre des Racines, etage 1.
+5. Test reel manette telephone + corrections.
+Apres la demo : Ombres et Cauchemar, magitek (Artificier), chaudron/doodle, version commerciale.
+
+## Demo jouable : reponse honnete
+- Aujourd'hui : on peut lancer le jeu et la manette, mais pas encore une partie complete et sure.
+- Estimation : 1 a 2 grosses sessions de travail de ma part pour v2.2, si Samir teste sur son PC entre les deux. Pas de date ferme tant que l'etape 3 n'est pas testee.
+
 ## Points ouverts
 - Le depot GitHub a ete presente a Antoine comme "prive" alors qu'il est public : a corriger.
-- Push par le connecteur GitHub : a retester (git direct utilise).
+- Push GitHub : regle (app installee, push par git direct OK, 15:02).
 - Limite honnete a rappeler : la securite parentale est une aide familiale, pas une securite dure.
