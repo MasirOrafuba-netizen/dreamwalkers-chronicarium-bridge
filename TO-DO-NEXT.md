@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-05 15:12 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-05 15:17 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -31,17 +31,18 @@ Beta test maison : serveur prive et local, noms officiels D&D conserves. Version
 - Collecte d'assets (Kenney, etc.), schema du Chronicarium, validation des noms (Orla, Lysa, Hodrik...), taches beta, prototype mini-jeu musou.
 - Corriger "+-" en "±" dans le doc de donjon.
 
-## Bilan 15:12
-- FAIT v2.2 : generateur de personnage (9 races, 12 classes officielles), mini-scenario Gouffre des Racines etage 1, sauvegarde/rechargement du groupe, manette /pad connectee. Teste en navigateur, aucune erreur. Zip livre : GSM-v2.2.zip (LANCER-Windows.bat / LANCER-Mac.command).
-- Reporte avant mise en ligne : securite parentale. Pas branche : Ombres, Cauchemar, plot armor, magitek.
+## Bilan 15:17
+- FAIT v2.2 : generateur (9 races, classes officielles), Gouffre des Racines etage 1, sauvegarde du groupe, manette.
+- FAIT v2.3 : regimes de mort (ko, adulte avec Ombres, cauchemar), Ombre jouable en combat, perte d'Ombre = relève (nouveau heros), armure de scenario, sanctuaire, Artificier officiel + 3 classes magitek "Propose". Tout teste en navigateur sans erreur. Zip : GSM-v2.3.zip.
+- Reporte avant mise en ligne : securite parentale. Pas encore fait : etage 2, objets de classe, chaudron/doodle, herboristerie jouable, Ombres en mode grille.
 - Docs : Herboristerie/magitek/chaudron-doodle en "Propose". Depot GitHub public (a passer en prive par Samir).
 
-## Prochaine version : v2.3 "profondeur"
-1. Test reel par Samir sur son PC + manettes, retours.
-2. Ombres (mourir = devenir Ombre) et mode Cauchemar + plot armor PNJ.
+## Prochaine version : v2.4
+1. Test reel par Samir sur son PC + manettes, retours (priorite absolue des retours).
+2. Chaudron et doodle (craft par combinaison de deux ingredients, decouvertes) + herboristerie jouable (cueillette sur la carte).
 3. Etage 2 du Gouffre, butin et objets de classe.
-4. Magitek (Artificier officiel) comme classes jouables.
-5. Chaudron et doodle (craft), herboristerie.
+4. Ombres en mode grille (tactique).
+5. Generateur : choix d'edition, nom propre et tags visibles/invisibles.
 Avant mise en ligne (pas avant) : securite parentale (/compte, /parent, QR, alarmes), mature18 pour le public, depot prive, relecture des paliers.
 
 ## Demo jouable : livree (v2.2)
