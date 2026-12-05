@@ -1,0 +1,5 @@
+# Le vrai lore (secrets MJ compris) ne va JAMAIS dans ce depot
+data/
+*.prive.json
+*.private.json
+node_modules/
