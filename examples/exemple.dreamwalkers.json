@@ -1,0 +1,8 @@
+{
+  "schema": "dreamwalkers-entrees/1",
+  "entrees": [
+    { "id": "ex-1", "chemin": "00 - Lore / Exemple / Un lieu fictif", "titre": "Un lieu fictif", "source": "gsm", "document": "exemple", "date": "2026-01-01", "texte": "Texte d'exemple, sans rapport avec le lore reel.", "wikilinks": [] },
+    { "id": "ex-2", "chemin": "10 - Pnj / Exemple - MJ Only", "titre": "PNJ secret fictif", "source": "gsm", "document": "exemple", "date": "2026-01-01", "texte": "Ne sort pas sans --include-secret.", "wikilinks": [] },
+    { "id": "ex-3", "chemin": "10 - Pnj / Exemple / Un PNJ fictif", "titre": "Un PNJ fictif", "source": "gsm", "document": "exemple", "date": "2026-01-01", "texte": "PNJ d'exemple.", "wikilinks": [] }
+  ]
+}
