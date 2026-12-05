@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Entree de lore Dreamwalkers",
+  "type": "object",
+  "required": ["id", "chemin", "titre", "texte"],
+  "properties": {
+    "id": { "type": "string" },
+    "chemin": { "type": "string", "description": "Categorie / sous-dossier / titre. La premiere partie est la categorie." },
+    "titre": { "type": "string" },
+    "source": { "type": "string", "enum": ["obsidian", "drive", "gsm", "chronicarium"] },
+    "document": { "type": "string" },
+    "date": { "type": ["string", "null"] },
+    "texte": { "type": "string" },
+    "wikilinks": { "type": "array", "items": { "type": "string" } },
+    "empreinte": { "type": "string", "description": "Hash du contenu, sert a ne jamais dupliquer." },
+    "secret_mj": { "type": "boolean" },
+    "brut": { "description": "Donnee d'origine conservee telle quelle quand elle vient de Chronicarium." }
+  }
+}
