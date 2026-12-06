@@ -1,6 +1,15 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-06 07h05 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-07 00h55 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+
+## Beta 2.1 solo : Robyn & the Hoods (2026-12-07 00h55)
+- FAIT (code) : ecran titre > "Beta 2.1 solo : Robyn & the Hoods" > choisir son Hood (joue au telephone), les 5 autres jouent seuls selon leur consigne. La beta des joueurs (Kael, Milo, Skipp, Squall) reste intacte, au chaud.
+- Les 6 Hoods, niveau 1 dans chacune de leurs classes (consigne de Samir), classes prises dans le doc Drive "Bonus traxx... (+visuel)" (28/11) et la mise a jour de la Sirene (Soeurs de la Mer) :
+  Robyn = Barde (Epees) / Roublard (Bretteur) / Guerrier (Maitre de bataille) ; Brakk'til = Barde (Creation) / Artificier (Artilleur) / Guerrier ; La Sirene a l'envers (iel) = Clerc (Soeurs de la Mer) / Barde (Esprits) / Occultiste (patronnes : les Soeurs) ; Maitre Pustule = Barde (Savoir) / Artificier (Alchimiste) / Clerc (Tombe), consigne soutien (soigneur) ; Sir Osseux = Barde (Esprits) / Paladin (Vengeance) / Guerrier ; Jean-Claude = Barde (Creation) / Ensorceleur (draconique) / Occultiste (Fielon).
+- Silhouettes 3D : Robyn voleur, Brakk'til chevalier, Sirene mage, Pustule gobelin, Osseux squelette, Jean-Claude mage en petit (pas encore de modele de dragon).
+- A VALIDER PAR SAMIR : 1) leurs caracteristiques (aucune fiche chiffree dans le Drive : tableau standard SRD du Barde en attendant) ; 2) leurs races en jeu ; 3) un modele 3D de petit dragon pour Jean-Claude et une silhouette poisson pour la Sirene.
+- Tests : 6 Hoods x (La Donne oui/non) passent, plus toute la batterie existante.
+- Unreal : fichiers copies dans GSMNextGen ; arret + relance deposes dans le pont. Le pont ne repond plus depuis 6/12 05h58 (Unreal ferme ?) : ils s'executeront a la prochaine ouverture d'Unreal.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).

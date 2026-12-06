@@ -269,6 +269,30 @@ class Moteur:
             u['py'] = D.VY + .5
             self.G['custom'][u['id']] = self.CL[u['id']]
 
+    def new_game_hoods(self, heros):
+        """Beta 2.1 solo : Robyn & the Hoods, les 6 bardes virtuels de Samir (niveau 1 dans chacune de leurs classes).
+        Le bardes choisi est joue au telephone ; les cinq autres sont joues par le moteur selon leurs consignes."""
+        party = []
+        for d in D.HOODS:
+            compagnon = d['id'] != heros
+            ident = 'h_' + d['id']
+            tpl, u = D.perso_hood(d, ident, compagnon)
+            tpl['assist'] = compagnon
+            self.CL[ident] = tpl
+            u['custom'] = True
+            if compagnon:
+                u['assist'] = True
+                u['tact'] = d.get('tact') or 'equilibre'
+            self._uid(u)
+            party.append(u)
+        party.sort(key=lambda u: bool(u.get('assist')))
+        self.G = {'regime': self.REGSEL, 'party': party, 'gold': 30, 'inv': {'potion': 3, 'ether': 1}, 'x': D.VX, 'y': D.VY, 'steps': 0, 'mana': 0,
+                  'custom': {}, 'beta': '2.1 solo Hoods'}
+        for u in party:
+            u['px'] = D.VX + .5
+            u['py'] = D.VY + .5
+            self.G['custom'][u['id']] = self.CL[u['id']]
+
     def new_game(self):
         self.G = {'regime': self.REGSEL, 'party': [self.mk(k) for k in ('guerrier', 'mage', 'voleur')] + self.default_assists(),
                   'gold': 30, 'inv': {'potion': 3, 'ether': 1}, 'x': D.VX, 'y': D.VY, 'steps': 0, 'mana': 0, 'custom': {}}
@@ -2112,7 +2136,16 @@ class Moteur:
                 return f
             self.menu([('%s (%s, %s)' % (d['nom_complet'], d['joueur'], d['classe']), choisir(d['id'])) for d in D.PERSOS_JOUEURS] + [('Retour', self.title)],
                       'Bêta solo : quel héros joues-tu ?')
+        def hoods():
+            def choisir(hid):
+                def f():
+                    self.new_game_hoods(hid)
+                    self.begin()
+                return f
+            self.menu([('%s (%s)' % (d['nom_complet'], ' / '.join(c for c, _ in d['classes'])), choisir(d['id'])) for d in D.HOODS] + [('Retour', self.title)],
+                      'Bêta 2.1 solo : quel Hood joues-tu ?')
         items = [('Régime : ' + D.REGIMES.get(self.REGSEL, D.REGIMES['ko'])['n'] + ' (changer)', changer_regime),
+                 ('Bêta 2.1 solo : Robyn & the Hoods', hoods),
                  ('Bêta solo : mes joueurs', joueurs),
                  ('Créer mon groupe', self.create_party), ('Partie rapide (groupe par défaut)', rapide),
                  ('Donjon en 5 cases (jeu de plateau, Proposé)', party)]

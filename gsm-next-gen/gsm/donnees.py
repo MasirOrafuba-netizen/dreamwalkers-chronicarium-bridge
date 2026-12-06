@@ -221,6 +221,56 @@ COMPAGNONS_JOUEURS = [
 ]
 
 
+# ---------- Beta 2.1 solo : Robyn & the Hoods, les 6 bardes virtuels (2026-12-07) ----------
+# Source : Drive « Bonus traxx, les autres échappé de l'asile…(+visuel) » (28/11) pour les classes et sous-classes ;
+# mise a jour de la Sirene (Soeurs de la Mer : Clerc + Barde des Esprits + Occultiste) et « fiche canon (màj 27/11) ».
+# Consigne de Samir : « ils sont niv 1 de chaque classe ». Les sous-classes sont notees pour plus tard.
+# Caracteristiques : aucune fiche chiffree dans le Drive -> tableau standard SRD du Barde (A FIXER PAR SAMIR).
+# Stats G.S.M. : moyenne des bases de leurs classes, competences de toutes leurs classes.
+HOODS = [
+    {'id': 'robyn', 'n': 'Robyn', 'nom_complet': 'Robyn, le Luthéran', 'race': 'Humain', 'role': 'Chant / Luth',
+     'classes': [('barde', 'Collège des Épées'), ('roublard', 'Bretteur'), ('guerrier', 'Maître de bataille')],
+     'tact': 'offensif', 'modele': 'Rogue', 'devise': "Je ne vole pas les riches. Je corrige une anomalie de répartition."},
+    {'id': 'brakktil', 'n': "Brakk'til", 'nom_complet': "Brakk'til, demi-fer demi-folie", 'race': 'Mi-elfe mi-nain (construct animé)', 'role': 'Batterie métallique',
+     'classes': [('barde', 'Collège de la Création'), ('artificier', 'Artilleur'), ('guerrier', 'Maître de bataille')],
+     'tact': 'equilibre', 'modele': 'Knight', 'devise': "J'ai calculé les risques. J'ai juste oublié de compter les miens."},
+    {'id': 'sirene', 'n': 'La Sirène', 'nom_complet': "La Sirène à l'envers", 'race': 'Sirène inversée', 'role': 'Basse / Harpe métallique', 'pronom': 'iel',
+     'classes': [('clerc', 'Sœurs de la Mer'), ('barde', 'Collège des Esprits'), ('occultiste', 'Patronnes : les Sœurs de la Mer')],
+     'tact': 'equilibre', 'modele': 'Mage', 'devise': "Je ne chante pas pour attirer les marins. Je chante pour leur faire regretter d'être venus."},
+    {'id': 'pustule', 'n': 'Maître Pustule', 'nom_complet': 'Maître Pustule, médecin de campagne', 'race': 'Gobelin', 'role': 'Vents / Chœurs',
+     'classes': [('barde', 'Collège du Savoir'), ('artificier', 'Alchimiste'), ('clerc', 'Domaine de la Tombe')],
+     'tact': 'soutien', 'modele': 'Goblin', 'devise': "Bonne nouvelle : ce n'est probablement pas contagieux."},
+    {'id': 'osseux', 'n': 'Sir Osseux', 'nom_complet': 'Sir Osseux, chevalier mort-vivant', 'race': 'Mort-vivant', 'role': 'Violon / Chœurs graves',
+     'classes': [('barde', 'Collège des Esprits'), ('paladin', 'Serment de Vengeance'), ('guerrier', 'Maître de bataille')],
+     'tact': 'equilibre', 'modele': 'Skeleton', 'devise': "Je suis mort pour mon roi. Je suis revenu pour les royalties."},
+    {'id': 'jeanclaude', 'n': 'Jean-Claude', 'nom_complet': 'Jean-Claude, dragon fiscalement inexistant', 'race': 'Dragon (édition compacte)', 'role': 'Flûte / Effets',
+     'classes': [('barde', 'Collège de la Création'), ('ensorceleur', 'Lignée draconique'), ('occultiste', 'Fiélon')],
+     'tact': 'offensif', 'taille': .55, 'devise': "Je ne suis pas petit. Je suis en édition compacte."},
+]
+CARACS_HOODS = dict(zip(('FOR', 'DEX', 'CON', 'INT', 'SAG', 'CHA'), CARACS_CLASSE['barde']))
+
+
+def perso_hood(d, ident, compagnon=False):
+    """Fabrique (modele, unite) G.S.M. d'un Hood : niveau 1 dans chacune de ses classes."""
+    cs = [par_id(CLASSES, c) for c, _ in d['classes']]
+    b = {x: max(1, int(round(sum(c['b'][x] for c in cs) / len(cs)))) for x in cs[0]['b']}
+    gr = {x: round(sum(c['gr'][x] for c in cs) / len(cs), 2) for x in cs[0]['gr']}
+    sk = []
+    for c in cs:
+        sk += [k for k in c['sk'] if k not in sk]
+    lib = ' / '.join(c['n'] for c in cs)
+    tpl = {'n': d['n'], 'g': cs[0]['g'], 'b': b, 'gr': gr, 'sk': sk, 'race': d['race'], 'classe': lib, 'classe_id': cs[0]['id']}
+    u = {'id': ident, 'kind': 'assist' if compagnon else 'pj', 'name': d['n'], 'g': cs[0]['g'], 'lv': 1, 'xp': 0, 'hp': b['hp'], 'mhp': b['hp'],
+         'mp': b['mp'], 'mmp': b['mp'], 'atk': b['atk'], 'def': b['def'], 'mag': b['mag'], 'spd': b['spd'], 'wa': 0, 'wd': 0, 'px': 0.0, 'py': 0.0,
+         'race': d['race'], 'classe': lib, 'classe_id': cs[0]['id'], 'caracs': dict(CARACS_HOODS), 'hood': d['id'],
+         'niveaux': {c: 1 for c, _ in d['classes']}, 'sous_classes': {c: sc for c, sc in d['classes']}}
+    if d.get('modele'):
+        u['modele'] = d['modele']
+    if d.get('taille'):
+        u['taille'] = d['taille']
+    return tpl, u
+
+
 def mod(v):
     return (v - 10) // 2
 

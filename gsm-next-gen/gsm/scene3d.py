@@ -39,7 +39,8 @@ MODELE_ENNEMI = {   # Quaternius (CC0) ; echelle relative a la taille importee
 # Hauteur visee a l'ecran (cm) pour les monstres Quaternius : leurs fichiers n'ont pas tous la meme unite,
 # on mesure donc le modele une fois affiche et on corrige l'echelle.
 HAUTEUR_MONSTRE = {'Gelée': 95, 'Loup': 115, 'Loup noir': 125, 'Gobelin': 120, 'Squelette': 175,
-                   'Chef gobelin': 165, 'Brok (rival)': 140, 'Mitch': 45}
+                   'Chef gobelin': 165, 'Brok (rival)': 140, 'Mitch': 45,
+                   'Maître Pustule': 120, 'Sir Osseux': 175}
 # Effets visuels : Kenney Particle Pack (CC0), versions fond noir, affichees en mode additif (M_FX).
 FX = '/Game/GSM/FX'
 CARTES = '/Game/GSM/Cartes'   # cartes de La Donne (fabriquees : 6 enseignes x 2-10, Atouts 1-21, terrain, dos)
