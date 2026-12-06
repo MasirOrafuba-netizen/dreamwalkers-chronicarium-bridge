@@ -13,6 +13,7 @@ from collections import deque
 from . import donnees as D
 from . import tactiques as TACT
 from . import alchimie as ALC
+from .party import Party
 from .ladonne import LaDonne, ordre_enseignes, TERRAIN as LD_TERRAIN, NOM_ENSEIGNE as LD_NOMS, TAILLE_MAIN as LD_MAIN, MAX_PROPRES as LD_PROPRES, MAX_SOUTIEN as LD_SOUTIEN
 from .profils import Profil, PROFILS
 from . import deplacement as DEP
@@ -101,6 +102,8 @@ class Moteur:
         self.DONNE = None      # donne en cours (La Donne, §3)
         self.MINIJEUX = {}     # mini-jeux envoyes aux telephones : index du heros -> {'id', 'jeu', 'params'}
         self.MJ_RESULTATS = [] # derniers resultats renvoyes par les telephones
+        self.MINIJEUX_TEL, self.MINIJEUX_PARAMS = MINIJEUX_TEL, MINIJEUX_PARAMS
+        self.PARTY = None      # mode Party (facon Mario Party), voir party.py
         self.saisie = None     # (titre, callback) quand le MJ doit taper un texte
         self.uid_n = 0
         self.net_url = ''
@@ -310,6 +313,8 @@ class Moteur:
                 self.ld_soutenir(u, ident)
         elif t == 'abattre' and cur_ok and self.DONNE:
             self.ld_abattre()
+        elif t == 'de' and self.PARTY and self.mode == 'party' and p['u'] is not None:
+            self.PARTY.lancer(p['u'])
         elif t == 'minijeu' and self.G and p['u'] is not None:
             self.mini_resultat(p['u'], m.get('k'), m.get('r'))
 
@@ -369,10 +374,41 @@ class Moteur:
         self.MJ_RESULTATS = (self.MJ_RESULTATS + [res])[-12:]
         self.evt(type='minijeu', uid=u.get('uid'), **{k: res[k] for k in ('jeu', 'ok', 'score', 'palier')})
         self.say('%s, mini-jeu %s : %s, score %d, palier %d.' % (u['name'], MINIJEUX_TEL[en['jeu']], 'réussi' if res['ok'] else 'raté', res['score'], res['palier']))
+        if self.PARTY and self.mode == 'party':
+            self.PARTY.resultat(i, res['score'])
+
+    # ---------- mode Party (mode a part, hors ligne, pack de base) ----------
+    def party_debut(self):
+        if not self.G:
+            return
+        tenus = sorted(set(p['u'] for p in self.PADS.values() if p['u'] is not None and p['u'] < len(self.G['party'])))
+        joueurs = tenus or [i for i, u in enumerate(self.G['party']) if not u.get('assist')]
+        self.MINIJEUX = {}
+        self.PARTY = Party(self, joueurs)
+        self.mode = 'party'
+        self.LOG = []
+        self.clear_menu()
+        self.say('Mode Party : %d tours, %d joueurs. Bleue +3 pièces, rouge -3, étoile %d pièces, mini-jeu à chaque fin de tour.' % (
+            self.PARTY.tours, len(joueurs), 20))
+        self.say('À %s de lancer le dé (bouton sur son téléphone).' % self.PARTY.joueur()['nom'])
+
+    def party_fin_menu(self):
+        def rejouer():
+            self.party_debut()
+        self.menu([('Rejouer une partie', rejouer), ('Retour au titre', self.title)], 'Fin du mode Party')
 
     def gm_boutons(self):
         if not self.G or self.VIEW != 'mj':
             return []
+        if self.mode == 'party' and self.PARTY:
+            P = self.PARTY
+            b = []
+            if P.phase == 'de':
+                b.append(('party_de', 'Lancer le dé pour %s' % P.joueur()['nom']))
+            if P.phase == 'minijeu':
+                b.append(('party_mini', 'Clore le mini-jeu (absents = 0)'))
+            b.append(('party_quitter', 'Quitter le mode Party'))
+            return b
         b = [('ld', 'Résolution : ' + ('La Donne (cartes)' if self.LD['on'] else 'classique'))]
         if self.LD['on']:
             b.append(('ld_sr', 'SR de la donne : %d' % (self.DONNE['sr'] if self.DONNE else self.LD.get('sr', 2))))
@@ -398,6 +434,15 @@ class Moteur:
     def gm_action(self, a, m=None):
         if a and a.startswith('mini_') and a[5:] in MINIJEUX_TEL:
             self.mini_envoyer(a[5:], (m or {}).get('u'))
+            return
+        if a == 'party_de' and self.PARTY:
+            self.PARTY.lancer(self.PARTY.joueur()['i'])
+            return
+        if a == 'party_mini' and self.PARTY and self.PARTY.mini:
+            self.PARTY.fin_minijeu(self.PARTY.mini['n'])
+            return
+        if a == 'party_quitter' and self.PARTY:
+            self.title()
             return
         if a == 'mini_stop':
             self.MINIJEUX = {}
@@ -2009,6 +2054,8 @@ class Moteur:
         self.B = None
         self.LOG = []
         self.minuteries = []
+        self.PARTY = None
+        self.MINIJEUX = {}
 
         def changer_regime():
             k = list(D.REGIMES)
@@ -2020,8 +2067,13 @@ class Moteur:
         def rapide():
             self.new_game()
             self.begin()
+        def party():
+            self.new_game()
+            self.begin()
+            self.party_debut()
         items = [('Régime : ' + D.REGIMES.get(self.REGSEL, D.REGIMES['ko'])['n'] + ' (changer)', changer_regime),
-                 ('Créer mon groupe', self.create_party), ('Partie rapide (groupe par défaut)', rapide)]
+                 ('Créer mon groupe', self.create_party), ('Partie rapide (groupe par défaut)', rapide),
+                 ('Mode Party (mini-jeux, Proposé)', party)]
         s = self.load()
         if s:
             def continuer():
@@ -2048,6 +2100,7 @@ class Moteur:
             u = self.G['party'][me] if (self.G and me is not None and me < len(self.G['party'])) else None
             return {'mode': self.mode, 'me': me, 'unit': self._unite_vue(u) if u else None, 'battle': bt, 'donne': self.vue_donne(u),
                     'minijeu': self.MINIJEUX.get(me) if me is not None else None,
+                    'party': self.PARTY.vue(me) if (self.PARTY and self.mode == 'party') else None,
                     'mana': self.G['mana'] if (self.G and abs(self.G['mana']) >= MANA_REVEAL) else None,
                     'log': self.LOG[-3:], 'v': self.version}
 
@@ -2115,6 +2168,7 @@ class Moteur:
                     'donne': self.vue_donne(self.DONNE['c'] if self.DONNE else None),
                     'minijeux': [[self.G['party'][i]['name'], e['jeu']] for i, e in self.MINIJEUX.items()] if G else [],
                     'mini_res': self.MJ_RESULTATS[-6:],
+                    'party': self.PARTY.vue() if (self.PARTY and self.mode == 'party') else None,
                     'skins': SKINS_DECK, 'skin_de': [self.skin_de(c['name']) for c in G['party']] if G else [],
                     'pads': [{'id': k, 'n': p['n'], 'u': p['u']} for k, p in self.PADS.items()],
                     'saisie': self.saisie[0] if self.saisie else None, 'url': self.net_url,

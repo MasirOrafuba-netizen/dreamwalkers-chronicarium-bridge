@@ -64,6 +64,9 @@ function show(s){
  if(s.donne&&s.donne.atout){const d=s.donne,b=document.createElement('div');b.style.cssText='background:#241d33;border:1px solid #6b5aa0;border-radius:6px;padding:6px;margin-bottom:4px';
   b.innerHTML=`<b style="color:#f5c542;font-size:20px">Atout ${d.atout}</b> tâche ${d.palier}, il faut ${d.requis}, SR ${d.sr}<br>Tapis de ${d.joueur} : ${cs(d.tapis)} ${cs(d.soutien)} ${cs(d.table)}<br><small>Main de ${d.joueur} (visible ici seulement, pas sur la TV) :</small> ${cs(d.main)}`;m.appendChild(b);}
  else if(s.donne&&s.donne.table&&s.donne.table.length){const b=document.createElement('div');b.innerHTML='Cartes terrain sur la table : '+cs(s.donne.table);m.appendChild(b);}
+ if(s.party){const P=s.party,b=document.createElement('div');b.style.cssText='background:#1d2433;border:1px solid #4a5f8a;border-radius:6px;padding:6px;margin-bottom:4px';
+  b.innerHTML=`<b style="color:#f5c542">Mode Party</b> · tour ${P.tour}/${P.tours} · ${P.phase==='de'?'au tour de '+(P.joueurs.find(j=>j.i===P.actif)||{}).nom:P.phase==='avance'?'dé : '+P.de:P.phase==='minijeu'?'mini-jeu '+P.jeu:'terminé'} · étoile sur la case ${P.etoile}<br>`+
+   [...P.joueurs].sort((a,b)=>b.etoiles-a.etoiles||b.pieces-a.pieces).map(j=>`${j.nom} : ${j.etoiles}★ ${j.pieces} pièces (case ${j.pos}, ${P.cases[j.pos]})`).join('<br>');m.appendChild(b);}
  if(s.title){const h=document.createElement('div');h.className='t';h.textContent=s.title;m.appendChild(h);}
  s.menu.forEach((l,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+l;b.onclick=()=>post({t:'pick',i,title:s.title});m.appendChild(b);});
  const gm=$('#gm');gm.innerHTML='';

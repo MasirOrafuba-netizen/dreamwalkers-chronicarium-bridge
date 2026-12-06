@@ -116,7 +116,7 @@ def fabriquer(moteur):
                 m = json.loads(self.rfile.read(min(n, 100000)) or b'{}')
             except Exception:
                 return self._envoi(400, '{}')
-            if u.path == '/input' and isinstance(m, dict) and m.get('t') in ('move', 'act', 'pick', 'carte', 'abattre', 'minijeu') and isinstance(m.get('id'), str):
+            if u.path == '/input' and isinstance(m, dict) and m.get('t') in ('move', 'act', 'pick', 'carte', 'abattre', 'minijeu', 'de') and isinstance(m.get('id'), str):
                 moteur.entree('pad', m)
                 return self._envoi(200, '{}')
             if u.path == '/mj' and self._local() and isinstance(m, dict):

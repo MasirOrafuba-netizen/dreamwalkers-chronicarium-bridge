@@ -95,3 +95,11 @@ Briques déjà récoltées : les dés du Kenney Boardgame Pack (CC0). Les mini-j
 - Régie : « Mini-jeu Récolte / Timing : envoyer aux téléphones » (à tous), ou un bouton par héros tenu par un téléphone ; « Annuler les mini-jeux en cours ».
 - Le jeu s'ouvre sur le téléphone. Le résultat (réussi ou raté, score, palier 0 à 3) revient à la régie et au journal.
 - Aucun effet automatique sur la partie : c'est le MJ qui décide quoi en faire.
+
+## Mode Party (6/12, 06h35, Proposé)
+- Écran titre : « Mode Party (mini-jeux, Proposé) ». Code : `gsm/party.py` (règles), `scene3d.py` (plateau sur la TV), `pad.html` (bouton « Lancer le dé »), `mj.html` (suivi à la régie).
+- Plateau de 24 cases en boucle, posé sur le pré de l'arène : bleues (+3 pièces), rouges (-3), une étoile dorée (20 pièces) qui change de case une fois achetée. Les pions sont les héros.
+- Chaque joueur lance le dé (1 à 10) depuis son téléphone ; la régie peut le lancer à sa place.
+- Fin de tour : mini-jeu pour tous sur les téléphones (Récolte puis Timing en alternance) ; le meilleur score gagne 10 pièces ; 75 s maximum, les absents comptent 0.
+- 10 tours ; classement par étoiles puis par pièces ; « Rejouer » ou « Retour au titre ».
+- **À valider par Samir :** dé ou tirage d'une carte du « Deck de la fortune » (le Marcherêve rejette les dés) ; les chiffres ; des cases spéciales (événement, boutique) ou non.

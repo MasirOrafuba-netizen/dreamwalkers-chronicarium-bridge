@@ -51,6 +51,14 @@ FX_COULEUR = {'phys': '#ffffff', 'pierce': '#e8f4ff', 'multi': '#ffd27a', 'mag':
               'heal': '#7be0a0', 'ombre': '#b06cff', 'touche': '#ffe7a1', 'crit': '#ffb040', 'ko': '#9a9a9a',
               'niveau': '#f5c542', 'pm': '#8fb8ff', 'lance': '#7ab8ff'}
 NB_FX = 10
+# Mode Party : plateau en boucle de 24 cases (8 x 6, le tour du rectangle), pose sur le pre de l'arene « dehors »
+PARTY_PAS = 280.0
+PARTY_COUL = {'bleue': '#3a6fd8', 'rouge': '#d84a3a', 'etoile': '#f5c542', 'depart': '#e8e8e8'}
+
+
+def party_cases():
+    tour = [(x, 0) for x in range(8)] + [(7, y) for y in range(1, 6)] + [(x, 5) for x in range(6, -1, -1)] + [(0, y) for y in range(4, 0, -1)]
+    return [ARENES['dehors'] + V((x - 3.5) * PARTY_PAS, (y - 2.5) * PARTY_PAS, 0) for x, y in tour]
 TEXTURE_KAYKIT = {'Knight': 'knight', 'Barbarian': 'barbarian', 'Mage': 'mage', 'Rogue': 'rogue', 'RogueHooded': 'rogue'}
 ANIM_KAYKIT = {
     'idle': 'Idle', 'combat': 'Idle_Combat', 'course': 'Running_A',
@@ -67,7 +75,7 @@ ICONE_MENU = [('Attaquer', 'attaquer'), ('Compétence', 'competence'), ('Objet',
               ('Chaudron', 'chaudron'), ('Mélanger', 'chaudron'), ('Carnet', 'grimoire'), ('Indice', 'magie'), ('Sauvegarder', 'sauver'),
               ('Sanctuaire', 'ombre'), ('Quitter', 'retour'), ('Continuer', 'retour'), ('Ressortir', 'retour'), ('Descendre', 'deplacer'),
               ('Rebrousser', 'retour'), ('Fouiller', 'coffre'), ('Combattre', 'attaquer'), ('Reprendre', 'soin'), ('Créer', 'grimoire'),
-              ('Partie rapide', 'attaquer'), ('Régime', 'mort'), ("Drain", 'ombre'), ('Souffle', 'soin'), ('Hanter', 'ombre')]
+              ('Partie rapide', 'attaquer'), ('Mode Party', 'magie'), ('Rejouer', 'attaquer'), ('Retour au titre', 'retour'), ('Régime', 'mort'), ("Drain", 'ombre'), ('Souffle', 'soin'), ('Hanter', 'ombre')]
 COUL_TUILE = {'.': '#4f8a3c', 'f': '#3f7a35', '~': '#2f66ad', '#': '#7a7a80', 'p': '#c2a66f', 'V': '#4f8a3c', 'D': '#3a2448'}
 
 
@@ -615,7 +623,9 @@ class Scene:
                 y = y0 - 16 - i * 24
                 self.panneau('Icone_' + self.icone_de(l), x0 - 86, y, 17, 17)
                 self.ecrire(('%d  ' % (i + 1)) + l[:26], x0 - 72, y, 9.0)
-        if G and G['party']:
+        if m.mode == 'party' and m.PARTY:
+            self.hud_party(m.PARTY.vue())
+        elif G and G['party']:
             heros = G['party'][:8]
             self.panneau('Fenetre_Statut', 0, -136, 572, 84)
             for i, c in enumerate(heros):
@@ -705,6 +715,51 @@ class Scene:
             a.set_actor_location_and_rotation(V(x * T + T / 2, y * T + T / 2, 4 if coul != '#f5c542' else 6), unreal.Rotator(0, 0, 0), False, True)
             a.set_actor_scale3d(V(1.8, 1.8, .03) if coul != '#f5c542' else V(1.95, 1.95, .02))
             self.cache_ui[n] = 'vu'
+
+    def plateau_party(self, P):
+        cases = party_cases()
+        for k, typ in enumerate(P['cases']):
+            if self.utilises['bloc'] >= len(self.immediat['bloc']):
+                break
+            coul = PARTY_COUL['depart'] if k == 0 else PARTY_COUL.get(typ, '#3a6fd8')
+            self._bloc_immediat(coul, cases[k] + V(0, 0, 6), V(2.2, 2.2, .06))
+        if self.utilises['bloc'] < len(self.immediat['bloc']):     # l'etoile : un pilier dore qui tourne sur sa case
+            self._bloc_immediat(PARTY_COUL['etoile'], cases[P['etoile']] + V(0, 0, 140 + 20 * math.sin(self.t * 3)), V(.45, .45, .45),
+                                unreal.Rotator(45, self.t * 90 % 360, 45))
+
+    def _bloc_immediat(self, coul, loc, ech, rot=None):
+        a = self.immediat['bloc'][self.utilises['bloc']]
+        self.utilises['bloc'] += 1
+        n = a.get_name()
+        if self.cache_txt.get(n) != coul:
+            self.cache_txt[n] = coul
+            m = self.mat(coul)
+            if m:
+                a.static_mesh_component.set_material(0, m)
+            a.set_actor_hidden_in_game(False)
+        a.set_actor_location_and_rotation(loc, rot or unreal.Rotator(0, 0, 0), False, True)
+        a.set_actor_scale3d(ech)
+        self.cache_ui[n] = 'vu'
+
+    def hud_party(self, P):
+        self.panneau('Fenetre_Menu', 196, 40, 214, 40 + 22 * len(P['joueurs']), d=304.0)
+        self.ecrire('MODE PARTY  tour %d/%d' % (P['tour'], P['tours']), 96, 40 + (40 + 22 * len(P['joueurs'])) / 2 - 16, 9.0, (245, 197, 66))
+        tri = sorted(P['joueurs'], key=lambda j: (-j['etoiles'], -j['pieces']))
+        for k, j in enumerate(tri):
+            actif = j['i'] == P.get('actif')
+            self.ecrire(('> ' if actif else '') + '%s  %d etoile%s  %d pieces' % (j['nom'][:10], j['etoiles'], 's' if j['etoiles'] > 1 else '', j['pieces']),
+                        96, 40 + (40 + 22 * len(P['joueurs'])) / 2 - 40 - k * 22, 8.2, (245, 197, 66) if actif else (255, 255, 255))
+        if P['phase'] in ('avance',) and P.get('de'):
+            self.panneau('Fenetre_Titre', -150, 40, 120, 90, d=304.0)
+            self.ecrire('DE', -150, 66, 9.0, (230, 210, 170), centre=True)
+            self.ecrire(str(P['de']), -150, 38, 30.0, (255, 231, 161), centre=True)
+        elif P['phase'] == 'minijeu':
+            self.panneau('Fenetre_Titre', 0, 60, 320, 70, d=304.0)
+            self.ecrire('MINI-JEU : %s' % ('RECOLTE' if P.get('jeu') == 'recolte' else 'TIMING'), 0, 66, 16.0, (255, 231, 161), centre=True)
+            self.ecrire('sur vos telephones !', 0, 44, 8.0, (230, 210, 170), centre=True)
+        elif P['phase'] == 'fin' and P.get('classement'):
+            self.panneau('Fenetre_Titre', 0, 60, 320, 70, d=304.0)
+            self.ecrire('VICTOIRE : %s' % P['classement'][0], 0, 66, 16.0, (255, 231, 161), centre=True)
 
     def flottant(self, loc, txt, couleur, taille=60.0):
         a = self.prendre('txt')
@@ -825,6 +880,18 @@ class Scene:
                 for y in self.unites.values():
                     if not y['ennemi'] and not y['ko']:
                         self.jouer(y, 'victoire', False, True)
+            elif ty == 'party_case' and x and x['loc'] is not None:
+                bleue = e.get('case') == 'bleue'
+                self.flottant(x['loc'] + V(0, 0, x['haut']), '+3' if bleue else '-3', '#7ab8ff' if bleue else '#ff5a4a', 70)
+                self.effet(x['loc'] + V(0, 0, 30), 'pm' if bleue else 'touche', 220, 0.5)
+            elif ty == 'party_etoile' and x and x['loc'] is not None:
+                self.jouer(x, 'victoire', False, True)
+                self.flottant(x['loc'] + V(0, 0, x['haut'] + 30), 'ETOILE !', '#f5c542', 75)
+                self.effet(x['loc'] + V(0, 0, x['haut'] * 0.5), 'niveau', 340, 1.0)
+            elif ty == 'party_fin' and x:
+                self.jouer(x, 'victoire', False, True)
+                if x['loc'] is not None:
+                    self.effet(x['loc'] + V(0, 0, x['haut'] * 0.5), 'crit', 360, 1.2)
             elif ty == 'donne':
                 # on garde la donne abattue a l'ecran quelques secondes (tapis + resultat)
                 self.donne_abattue = dict(e, t0=self.t, joueur=(self.m.G and next((u['name'] for u in self.m.G['party'] if u.get('uid') == e.get('uid')), '')) or '')
@@ -881,6 +948,25 @@ class Scene:
             self.grille(cells, cur)
             cx, cy = (g['x0'] + g['w'] / 2) * T, (g['y0'] + g['h'] / 2) * T
             self.viser(V(cx, cy + 2000, 2200), unreal.Rotator(0, -50, -90))
+        elif mode == 'party' and m.PARTY:
+            P = m.PARTY.vue()
+            cases = party_cases()
+            self.plateau_party(P)
+            for k, j in enumerate(P['joueurs']):
+                c = G['party'][j['i']]
+                presents.add(c['uid'])
+                dec = V(-45 + 90 * (k % 2), -45 + 90 * (k // 2 % 2), 0)
+                x = self.unite(c)
+                bouge = P['phase'] == 'avance' and P['actif'] == j['i']
+                if x:
+                    if bouge and x['anim'] != 'course':
+                        self.jouer(x, 'course')
+                    elif not bouge and x['anim'] == 'course':
+                        self.jouer(x, 'idle')
+                suivant = cases[(j['pos'] + 1) % len(cases)] - cases[j['pos']]
+                self.placer(c, cases[j['pos']] + dec, math.degrees(math.atan2(suivant.y, suivant.x)))
+            A = ARENES['dehors']
+            self.viser(A + V(0, 1900, 2300), unreal.Rotator(0, -50, -90), 0.06)
         elif mode in ('scene', 'result') and G.get('lieu') and D.CARTE[G['y']][G['x']] == 'D':
             A = ARENES['donjon']
             for i, c in enumerate(G['party']):

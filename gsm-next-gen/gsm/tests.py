@@ -158,4 +158,34 @@ def test_defaites():
         if m.MENU: m.MENU[0][1](); avancer(m, 0.2)
         print('defaite %-9s -> %s puis %s | ombres=%s vacants=%s' % (regime, etat, m.mode + ':' + (m.MENUTITLE or ''), ombres, (m.G or {}).get('vacant')))
 
+def test_party(graine=1):
+    """Mode Party : partie complete de 10 tours, des lances depuis les telephones, mini-jeux, puis un mini-jeu sans reponse."""
+    random.seed(graine)
+    m = M.Moteur(tempfile.mkdtemp())
+    m.entree('pad', {'t': 'join', 'id': 'A', 'n': 1}); m.entree('pad', {'t': 'join', 'id': 'B', 'n': 2}); m.tick(0.01)
+    i = [l for l, _ in m.MENU].index('Mode Party (mini-jeux, Proposé)')
+    m.entree('mj', {'t': 'pick', 'i': i, 'title': m.MENUTITLE}); m.tick(0.01)
+    assert m.mode == 'party' and [j['i'] for j in m.PARTY.j] == [0, 1]
+    m.entree('pad', {'t': 'de', 'id': 'B'}); m.tick(0.01)
+    assert m.PARTY.phase == 'de', 'un joueur ne lance pas le de hors de son tour'
+    n = 0
+    while m.PARTY.phase != 'fin' and n < 6000:
+        n += 1
+        for k in m.PADS:
+            m.PADS[k]['vu'] = m.horloge
+        P = m.PARTY
+        if P.phase == 'de':
+            m.entree('pad', {'t': 'de', 'id': [k for k, p in m.PADS.items() if p['u'] == P.joueur()['i']][0]})
+        elif P.phase == 'minijeu' and P.tour < 10:
+            for k, p in m.PADS.items():
+                e = m.MINIJEUX.get(p['u'])
+                if e:
+                    m.entree('pad', {'t': 'minijeu', 'id': k, 'k': e['id'], 'r': {'ok': True, 'score': random.randint(0, 150), 'palier': 1}})
+        m.tick(0.05)
+    assert m.PARTY.phase == 'fin' and m.PARTY.tour == 10 and m.MENUTITLE == 'Fin du mode Party'
+    tot = [(j['nom'], j['etoiles'], j['pieces']) for j in m.PARTY.classement()]
+    assert all(p >= 0 for _, _, p in tot)
+    print('mode Party : OK', tot, 'duree simulee %.0f s' % m.horloge)
+
+test_party()
 test_defaites()

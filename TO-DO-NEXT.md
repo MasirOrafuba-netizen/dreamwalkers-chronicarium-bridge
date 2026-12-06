@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-06 06h18 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-06 06h35 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -93,7 +93,10 @@ Details : `gsm-next-gen/LA-DONNE-SKINS-MINIJEUX.md`.
 
 - FAIT (6/12, 06h18) : mini-jeux Recolte et Timing (code du v2.5, inchange) servis aux telephones par le serveur Unreal. A la regie : bouton "Mini-jeu ... : envoyer aux telephones" (tous) ou un bouton par heros tenu par un telephone ; le jeu s'ouvre sur le telephone, le resultat (reussi/rate, score, palier 0-3) revient a la regie et au journal. Aucun effet automatique sur la partie : le MJ decide. Teste (36 parties + navigateur).
 
+- FAIT (6/12, 06h35) : MODE PARTY (Propose), choix "Mode Party (mini-jeux, Propose)" sur l'ecran titre. Plateau de 24 cases en boucle sur la TV (bleues +3 pieces, rouges -3, une etoile a 20 pieces qui change de case une fois achetee), pions = les heros. Chaque joueur lance le de (1 a 10) depuis son telephone (ou le MJ a sa place). Fin de tour : mini-jeu pour tous (Recolte puis Timing en alternance), le meilleur score gagne 10 pieces ; 75 s maximum, les absents comptent 0. 10 tours, classement par etoiles puis pieces, puis "Rejouer" ou "Retour au titre". Joueurs = heros tenus par un telephone (sinon les heros non compagnons). Teste : partie complete de 10 tours + 36 parties de campagne sans erreur ; lance dans Unreal sans erreur. Pas pu verifier l'image de la TV (capture impossible quand Unreal est en arriere-plan) : a regarder par Samir.
+- A VALIDER par Samir (mode Party) : de 1 a 10 ou tirage d'une carte du "Deck de la fortune" (lore : le Marchereve rejette les des) ; chiffres (10 tours, +3/-3, etoile 20, mini-jeu +10) ; cases speciales (evenement, boutique...) a ajouter ou non.
+
 ### Prochaines etapes (enchainees sans attendre)
-1. Plateau du mode Party dans Unreal (des Kenney CC0).
-2. Memoire en 3D avec les vraies cartes et skins.
-3. Combat en grille tactique avec La Donne, a l'ecran.
+1. Memoire en 3D avec les vraies cartes et skins.
+2. Combat en grille tactique avec La Donne, a l'ecran.
+3. Mini-jeux Party a ameliorer (Alignement, Fusion, Pieges) puis Sequence et Brute dans Unreal.
