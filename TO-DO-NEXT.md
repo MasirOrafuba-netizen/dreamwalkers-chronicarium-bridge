@@ -95,5 +95,5 @@ Details : `gsm-next-gen/LA-DONNE-SKINS-MINIJEUX.md`.
 
 ### Prochaines etapes (enchainees sans attendre)
 1. Plateau du mode Party dans Unreal (des Kenney CC0).
-3. Memoire en 3D avec les vraies cartes et skins.
-4. Combat en grille tactique avec La Donne, a l'ecran.
+2. Memoire en 3D avec les vraies cartes et skins.
+3. Combat en grille tactique avec La Donne, a l'ecran.
