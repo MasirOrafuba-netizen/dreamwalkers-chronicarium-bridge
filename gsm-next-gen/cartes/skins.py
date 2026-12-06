@@ -27,8 +27,9 @@ SKINS = {
              'poses': {2: DOS, 3: DROITE, 4: FACE, 5: FACE, 6: DROITE, 7: FACE, 8: DOS, 9: FACE, 10: FACE}},
     'trixelle': {'planches': [(S + 'trixelle_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)], 'sprite': S + 'sprite_trixelle.png',
                  'poses': {2: FACE, 3: DROITE, 4: FACE, 5: 2, 6: 1, 7: DROITE, 8: FACE, 9: 1, 10: FACE}},
-    # Mitch : SA grenouille, « Forme monture (visible par le groupe) » du handout « Mitch G Frog - Handout » (Drive de Samir)
-    'mitch': {'planches': [(S + 'mitch_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)], 'portrait': S + 'mitch_monture.png'},
+    # Mitch : SA grenouille, « Forme monture (visible par le groupe) » du handout « Mitch G Frog - Handout » (Drive de Samir),
+    # selle libre pour Milo, seulement l'excédent de bagages derrière la selle (Milo garde sur lui vielle, épée, dague)
+    'mitch': {'planches': [(S + 'mitch_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)], 'portrait': S + 'mitch_monture_excedent.png'},
 }
 
 
