@@ -35,9 +35,9 @@ G.S.M. Next Gen V1 · 5 décembre 2026, soir · tout ce qui est nouveau reste **
 - Faces et cartes terrain sur **les gabarits vierges de Samir**, « Planche 1 à 9 » et « Planche 10 » (Drive, Squall/Prototype) : cadre marin, chiffre en coin, ronds vides.
 - Les ronds sont remplis par l'enseigne (icône game-icons.net, CC-BY 3.0, à sa couleur).
 - Au centre, le contenu du « deck à imprimer A4 » : enseigne, son domaine, « MAUDIT » sur les 2.
-- **Atouts :** pas de gabarit d'Atout dans le Drive, donc carte à part, bien distincte des cartes 2 à 10 des joueurs : mot « ATOUT », chiffre romain, nom du tarot, tâche et main exigée (REGLES v11).
+- **Atouts (corrigé le 6/12) :** tarot **à jouer** (Tarot Nouveau), pas le tarot divinatoire : ni nom d'arcane ni symbole. Chiffre arabe en coin et au centre, dessin tête-bêche comme les vrais atouts de tarot, bandeau avec la tâche et la main exigée (REGLES v11). Rendu bien distinct des cartes 2 à 10 des joueurs.
 - **Dos :** Kenney Boardgame Pack (CC0) en attendant un dos de Samir.
-- **Mitch :** sa planche reçoit maintenant son portrait peint en couleur (« Mitch G. Frog Full »), faute de feuille de sprites.
+- **Mitch (corrigé le 6/12) :** il apparaît en **simple petite grenouille verte** (« parfaitement ordinaire en apparence », MITCH G). Le portrait peint montrait sa forme révélée : retiré. Aucune image de lui en simple grenouille dans le Drive, donc 4 vues (profil gauche, profil droit, dos, face) rendues **dans Unreal** à partir du modèle Frog de Quaternius (CC0), posées au centre de sa planche comme les sprites de Squall.
 
 **Skins (Drive de Samir)** : modèle = « Squall - Planche 1 à 9 - Couleur » : cadre au trait, sprite en couleur sur fond sombre, ronds pour l'enseigne.
 
@@ -47,7 +47,7 @@ G.S.M. Next Gen V1 · 5 décembre 2026, soir · tout ce qui est nouveau reste **
 | Kael Vent des Cimes (Antoine) | planche au trait 1-9 + dos « Kael & Trixelle » + sprites couleur | finalisé sur le modèle Squall ; le 10 reprend le 9 (la planche va de 1 à 9) |
 | Milo (Oscar) | planche au trait 2-10 + sprites couleur | finalisé sur le modèle Squall |
 | Trixelle | planche « Deck Joker Trixelle » 2-10 + sprites « Mode Automne » | finalisé ; petites bavures d'ailes au découpage des sprites |
-| Mitch G. Frog | planche au trait 2-10 + portrait peint « Mitch G. Frog Full » | finalisé avec le portrait en couleur (pas de feuille de sprites dans le Drive) |
+| Mitch G. Frog | planche au trait 2-10 + grenouille verte rendue dans Unreal (Frog, Quaternius CC0), 4 vues | finalisé en simple grenouille ; sa forme révélée n'apparaît sur aucune carte |
 | Skipp (Ewan) | sprites couleur | **pas de planche de deck dans le Drive** : à créer |
 | Squall 2.0 | planche au trait 2-10 | non utilisée tant que tu n'as pas choisi entre Squall couleur et Squall 2.0 |
 

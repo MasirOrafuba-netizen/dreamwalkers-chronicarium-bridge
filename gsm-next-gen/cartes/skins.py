@@ -4,7 +4,8 @@ Modele suivi : « Squall - Planche 1 a 9 - Couleur » / « Planche 10 - Couleur 
 le cadre reste au trait (planche a colorier), le personnage est remplace par son sprite en couleur
 sur un fond sombre, et les ronds vides servent a marquer l'enseigne.
 On applique ce modele aux planches au trait de Kael Vent des Cimes, Milo et Trixelle (sprites colores du Drive).
-Mitch : pas de feuille de sprites dans le Drive -> son portrait peint en couleur au centre.
+Mitch : il apparait en simple petite grenouille verte (sa vraie forme reste cachee) ; pas de sprite dans le Drive,
+donc 4 vues rendues dans Unreal depuis le modele Frog (Quaternius, CC0) : profil gauche, profil droit, dos, face.
 Squall : la planche couleur existe deja -> utilisee telle quelle ; dos par enseigne (Dos 1 a 4) quand il existe."""
 import sys
 from PIL import Image, ImageDraw
@@ -27,8 +28,10 @@ SKINS = {
              'poses': {2: DOS, 3: DROITE, 4: FACE, 5: FACE, 6: DROITE, 7: FACE, 8: DOS, 9: FACE, 10: FACE}},
     'trixelle': {'planches': [(S + 'trixelle_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)], 'sprite': S + 'sprite_trixelle.png',
                  'poses': {2: FACE, 3: DROITE, 4: FACE, 5: 2, 6: 1, 7: DROITE, 8: FACE, 9: 1, 10: FACE}},
-    # Mitch : pas de feuille de sprites dans le Drive ; on pose son portrait peint en couleur (« Mitch G. Frog Full »)
-    'mitch': {'planches': [(S + 'mitch_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)], 'portrait': S + 'mitch_full.png'},
+    # Mitch : simple grenouille verte (« parfaitement ordinaire en apparence », MITCH G), jamais sa forme revelee
+    'mitch': {'planches': [(S + 'mitch_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)],
+              'vues': [S + 'mitch_grenouille_%d.png' % i for i in range(4)],     # 0 profil g., 1 profil d., 2 dos, 3 face
+              'poses_vues': {2: 2, 3: 1, 4: 3, 5: 0, 6: 1, 7: 3, 8: 2, 9: 0, 10: 3}},
 }
 
 
@@ -111,6 +114,10 @@ def construire(nom, cfg):
         fond = img.getpixel((8, 8))
         for v in list(arts):
             arts[v] = coloriser(arts[v], img, fond, lisse=True)
+    if cfg.get('vues'):
+        for v in list(arts):
+            sp = Image.open(cfg['vues'][cfg['poses_vues'].get(v, 3)]).convert('RGBA')
+            arts[v] = coloriser(arts[v], sp, (24, 30, 46), lisse=True)
     if cfg.get('sprite'):
         for v in list(arts):
             sp, fond = pose(cfg['sprite'], cfg['poses'].get(v, FACE))

@@ -150,21 +150,27 @@ def face(v, ens):
 
 
 def atout(n):
-    """Atout (arcane du tarot, REGLES §3 et §5) : carte du MJ, a ne pas confondre avec les cartes 2-10 des joueurs."""
-    c = COUL['Atout']
+    """Atout du tarot A JOUER (Tarot Nouveau : chiffres arabes en coin, dessin reversible tete-beche),
+    pas du tarot divinatoire : ni nom ni symbole d'arcane. Carte du MJ (REGLES §3 et §5)."""
+    bleu, or_ = (40, 60, 120), (150, 110, 20)
+    p = next(x for x in PALIERS if n <= x['max'])
+    tache, main = LEGENDE[p['nom']].split(' · ')
+    moitie = Image.new('RGBA', (W, H // 2), (0, 0, 0, 0))
+    dm = ImageDraw.Draw(moitie)
+    f = police(26)
+    dm.text((22, 18), str(n), font=police(20), fill=bleu)                # index de coin
+    dm.text((W / 2 - dm.textlength(str(n), font=police(92)) / 2, 24), str(n), font=police(92), fill=bleu)
+    dm.text((W / 2 - dm.textlength('ATOUT', font=police(15, sans=True)) / 2, 132), 'ATOUT', font=police(15, sans=True), fill=or_)
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((1, 1, W - 2, H - 2), 16, fill=(40, 28, 60, 255), outline=(245, 197, 66, 255), width=5)
-    d.rounded_rectangle((12, 12, W - 13, H - 13), 10, fill=(250, 236, 200, 255), outline=(150, 110, 20, 255), width=2)
-    centre(d, 22, 'ATOUT', police(18, sans=True), (90, 60, 10))
-    centre(d, 46, ROMAIN[n], police(64), c)
-    ic = 84
-    im.alpha_composite(icone('Atout', ic, c), ((W - ic) // 2, 140))
-    p = next(x for x in PALIERS if n <= x['max'])
-    centre(d, 240, (TAROT_NOMS[n - 1] if n <= len(TAROT_NOMS) else "L'INCONNU").upper(), police(17, sans=True), (90, 60, 10))
-    d.rounded_rectangle((24, 284, W - 25, 340), 8, fill=(40, 28, 60, 255))
-    centre(d, 292, 'TÂCHE ' + LEGENDE[p['nom']].split(' · ')[0], police(13, sans=True), (245, 197, 66))
-    centre(d, 314, 'IL FAUT : ' + LEGENDE[p['nom']].split(' · ')[1], police(12, sans=True), (255, 255, 255))
+    d.rounded_rectangle((1, 1, W - 2, H - 2), 16, fill=(252, 248, 236, 255), outline=(30, 30, 30, 255), width=3)
+    d.rounded_rectangle((10, 10, W - 11, H - 11), 10, outline=bleu, width=3)
+    d.rounded_rectangle((15, 15, W - 16, H - 16), 8, outline=bleu, width=1)
+    im.alpha_composite(moitie, (0, 0))
+    im.alpha_composite(moitie.rotate(180), (0, H - H // 2))               # tete-beche, comme le tarot a jouer
+    d.rectangle((18, H / 2 - 20, W - 19, H / 2 + 20), fill=(40, 60, 120, 255))
+    centre(d, H / 2 - 17, 'TÂCHE ' + tache, police(12, sans=True), (245, 197, 66))
+    centre(d, H / 2 + 1, 'IL FAUT : ' + main, police(11, sans=True), (255, 255, 255))
     return im
 
 
