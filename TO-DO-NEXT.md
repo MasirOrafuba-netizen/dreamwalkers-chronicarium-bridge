@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-06 06h50 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-06 07h05 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -98,7 +98,12 @@ Details : `gsm-next-gen/LA-DONNE-SKINS-MINIJEUX.md`.
 - CORRIGE (6/12, 06h50) : un ancien serveur de manettes restait a l'ecoute sur le port 8090 apres certains redemarrages (Windows laisse deux serveurs sur le meme port) : les telephones et la regie pouvaient parler a un moteur arrete. Les anciens serveurs sont maintenant fermes a chaque lancement.
 - A VALIDER par Samir (plateaux, tout est Propose) : deplacement par carte du Deck de la fortune (valeur divisee par 2, un 2 ne fait pas avancer) ; chemin de 20 cases (5 etapes + Defi x4, Loot x3, Destin x3, PNJ x2, Quete x2, Repos x1) ; epreuve en mini-jeu sur les telephones selon le profil du Defi ; quete secondaire accomplie par un Loot de sa couleur ; textes des quetes principales et secondaires ; PNJ des Skavens (aucun lore encore) ; etape ratee = on avance quand meme avec une carte Destin. A faire ensuite : combat reel (boss de l'etape 4) avec La Donne, au lieu du mini-jeu.
 
+- MIS DE COTE (6/12, 06h55, Samir) : le mode Party (plateaux). Le code reste en place, rien n'est efface.
+- FAIT (6/12, 07h05) : BETA SOLO JOUABLE avec les personnages des joueurs, fiches du Drive, tous niveau 1 dans leur classe (Samir) : Kael Vent-des-Cimes (Antoine, rodeur demi-elfe), Milo (Oscar, barde halfelin), Skipp (Ewan, occultiste Lame maudite, goliath), Squall Maelstrom (Eric, druide genasi de l'eau) + compagnons Trixelle (pixie, liee a Kael) et Mitch (grenouille, lie a Milo, modele Frog). Ecran titre : "Beta solo : mes joueurs", puis "quel heros joues-tu ?". Le heros choisi se joue au telephone ; les 3 autres et les 2 compagnons jouent seuls selon leurs consignes (le MJ peut les reprendre). Caracteristiques des fiches gardees telles quelles (elles ordonnent aussi les 6 enseignes de La Donne) ; skins de deck automatiques (Skipp : deck de base, sa planche manque). Teste : les 4 heros, avec et sans La Donne, + toutes les parties ; lance dans Unreal sans erreur.
+- A VALIDER par Samir (beta solo, Propose) : conversion des fiches vers l'echelle du G.S.M. (PV, attaque, magie calcules depuis les modificateurs) ; consignes des compagnons ; Trixelle en petit mage (pas de modele de pixie) ; le Lien Eternel (barre de PV commune Kael/Trixelle) n'est pas encore branche ; la fiche de Kael indique un bonus de maitrise +3, mais niveau 1 selon Samir.
+
 ### Prochaines etapes (enchainees sans attendre)
-1. Memoire en 3D avec les vraies cartes et skins.
-2. Combat en grille tactique avec La Donne, a l'ecran.
-3. Mini-jeux Party a ameliorer (Alignement, Fusion, Pieges) puis Sequence et Brute dans Unreal.
+1. Lien Eternel de Kael et Trixelle (barre de PV commune), puis capacites propres des fiches (Inspiration bardique, Decharge occulte, Appeler la vague, Maitre des betes).
+2. Memoire en 3D avec les vraies cartes et skins.
+3. Combat en grille tactique avec La Donne, a l'ecran.
+4. Mini-jeux Party a ameliorer (Alignement, Fusion, Pieges) puis Sequence et Brute dans Unreal.

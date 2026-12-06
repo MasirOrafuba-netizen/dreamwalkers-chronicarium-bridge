@@ -191,5 +191,23 @@ def test_party(graine=1):
         print('plateau %-14s OK : %d Loot, %d Destin, quetes %d/%d, Rejet %d' % (pl['id'], len(P.butin), len(P.destins), len(P.finies), len(pl['secondaires']), m.G.get('rejet', 0)))
     assert PA.lire({'pile': 'defi', 'c': 'trefle', 'v': 9}) == 'Défi 9 de trèfle : agilité, DD 18'
 
+def test_beta_solo():
+    """Beta solo : chaque joueur prend son heros (fiches du Drive, niveau 1) ; les autres et les compagnons jouent seuls."""
+    for k, d in enumerate(D.PERSOS_JOUEURS):
+        for ld in (False, True):
+            random.seed(k)
+            m = M.Moteur(tempfile.mkdtemp()); m.LD['on'] = ld
+            m.entree('mj', {'t': 'pick', 'i': [l for l, _ in m.MENU].index('Bêta solo : mes joueurs'), 'title': m.MENUTITLE}); m.tick(0.01)
+            m.entree('mj', {'t': 'pick', 'i': k, 'title': m.MENUTITLE}); m.tick(0.01)
+            P = m.G['party']
+            assert m.mode == 'map' and len(P) == 6 and P[0]['name'] == d['n'] and not P[0].get('assist') and all(u.get('assist') for u in P[1:])
+            assert all(u['lv'] == 1 for u in P) and D.caracs(P[0]) == d['caracs']
+            m.entree('pad', {'t': 'join', 'id': 'A', 'n': 1}); m.tick(0.01)
+            assert m.PADS['A']['u'] == 0
+            m.entree('mj', {'t': 'gm', 'a': 'tpt'}); m.tick(0.01)
+            assert combat_auto(m), 'combat bloque'
+            print('beta solo %-7s donne=%-5s -> %s' % (d['n'], ld, m.mode))
+
 test_party()
+test_beta_solo()
 test_defaites()

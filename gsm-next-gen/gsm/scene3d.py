@@ -39,7 +39,7 @@ MODELE_ENNEMI = {   # Quaternius (CC0) ; echelle relative a la taille importee
 # Hauteur visee a l'ecran (cm) pour les monstres Quaternius : leurs fichiers n'ont pas tous la meme unite,
 # on mesure donc le modele une fois affiche et on corrige l'echelle.
 HAUTEUR_MONSTRE = {'Gelée': 95, 'Loup': 115, 'Loup noir': 125, 'Gobelin': 120, 'Squelette': 175,
-                   'Chef gobelin': 165, 'Brok (rival)': 140}
+                   'Chef gobelin': 165, 'Brok (rival)': 140, 'Mitch': 45}
 # Effets visuels : Kenney Particle Pack (CC0), versions fond noir, affichees en mode additif (M_FX).
 FX = '/Game/GSM/FX'
 CARTES = '/Game/GSM/Cartes'   # cartes de La Donne (fabriquees : 6 enseignes x 2-10, Atouts 1-21, terrain, dos)
@@ -382,7 +382,7 @@ class Scene:
 
     def precharger(self):
         """A appeler AVANT la simulation : pendant la simulation, Unreal refuse de lister les fichiers."""
-        modeles = set(MODELE_CLASSE.values()) | {v[0] for v in MODELE_ENNEMI.values()}
+        modeles = set(MODELE_CLASSE.values()) | {v[0] for v in MODELE_ENNEMI.values()} | {'Frog'}
         for mo in modeles:
             self.maillage(mo)
             for cle in set(ANIM_KAYKIT) | set(MOTS_MONSTRE):
@@ -414,9 +414,11 @@ class Scene:
         if ennemi:
             base = u.get('base') or u['name']
             return MODELE_ENNEMI.get(base) or MODELE_ENNEMI.get(u['name']) or ('Goblin', .27)
+        if u.get('modele'):                     # modele propre au personnage (Mitch : la grenouille)
+            return u['modele'], u.get('taille', 1.0)
         cl = self.m.CL.get(u.get('id'), {})
         cid = cl.get('classe_id') or u.get('classe_id') or u.get('id')
-        return MODELE_CLASSE.get(cid, 'Knight'), TAILLE_CLASSE.get(cid, 1.0)
+        return MODELE_CLASSE.get(cid, 'Knight'), u.get('taille') or TAILLE_CLASSE.get(cid, 1.0)
 
     def unite(self, u, ennemi=False):
         uid = u.get('uid')

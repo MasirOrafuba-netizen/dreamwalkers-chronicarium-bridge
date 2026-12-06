@@ -244,6 +244,31 @@ class Moteur:
             out.append(u)
         return out
 
+    def new_game_joueurs(self, heros):
+        """Beta solo : la partie avec les personnages des joueurs (fiches du Drive, niveau 1).
+        Le heros choisi est joue au telephone ; les trois autres et les compagnons Trixelle et Mitch
+        sont joues par le moteur selon des consignes (le MJ peut les reprendre a tout moment)."""
+        party = []
+        for d in D.PERSOS_JOUEURS + D.COMPAGNONS_JOUEURS:
+            compagnon = d['id'] != heros
+            ident = 'j_' + d['id']
+            tpl, u = D.perso_joueur(d, ident, compagnon)
+            tpl['assist'] = compagnon
+            self.CL[ident] = tpl
+            u['custom'] = True
+            if compagnon:
+                u['assist'] = True
+                u['tact'] = d.get('tact') or ('offensif' if d['classe'] in ('occultiste', 'rodeur') else 'soutien' if d['classe'] in ('druide', 'barde') else 'equilibre')
+            self._uid(u)
+            party.append(u)
+        party.sort(key=lambda u: bool(u.get('assist')))
+        self.G = {'regime': self.REGSEL, 'party': party, 'gold': 30, 'inv': {'potion': 3, 'ether': 1}, 'x': D.VX, 'y': D.VY, 'steps': 0, 'mana': 0,
+                  'custom': {}, 'skins': {d['n']: d['skin'] for d in D.PERSOS_JOUEURS + D.COMPAGNONS_JOUEURS if d.get('skin') and d['skin'] != 'base'}}
+        for u in party:
+            u['px'] = D.VX + .5
+            u['py'] = D.VY + .5
+            self.G['custom'][u['id']] = self.CL[u['id']]
+
     def new_game(self):
         self.G = {'regime': self.REGSEL, 'party': [self.mk(k) for k in ('guerrier', 'mage', 'voleur')] + self.default_assists(),
                   'gold': 30, 'inv': {'potion': 3, 'ether': 1}, 'x': D.VX, 'y': D.VY, 'steps': 0, 'mana': 0, 'custom': {}}
@@ -2079,7 +2104,16 @@ class Moteur:
                     self.party_debut(pid)
                 return f
             self.menu([('%s (île %d)' % (p['theme'], p['repere']), choisir(p['id'])) for p in PLATEAUX] + [('Retour', self.title)], 'Choisir un plateau')
+        def joueurs():
+            def choisir(hid):
+                def f():
+                    self.new_game_joueurs(hid)
+                    self.begin()
+                return f
+            self.menu([('%s (%s, %s)' % (d['nom_complet'], d['joueur'], d['classe']), choisir(d['id'])) for d in D.PERSOS_JOUEURS] + [('Retour', self.title)],
+                      'Bêta solo : quel héros joues-tu ?')
         items = [('Régime : ' + D.REGIMES.get(self.REGSEL, D.REGIMES['ko'])['n'] + ' (changer)', changer_regime),
+                 ('Bêta solo : mes joueurs', joueurs),
                  ('Créer mon groupe', self.create_party), ('Partie rapide (groupe par défaut)', rapide),
                  ('Donjon en 5 cases (jeu de plateau, Proposé)', party)]
         s = self.load()

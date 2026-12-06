@@ -103,6 +103,8 @@ RACES = [
     {'id': 'humain', 'n': 'Humain', 'asi': {'all': 1}, 'noms': ['Aldric', 'Mara', 'Joran', 'Elise', 'Bastien', 'Sibylle']},
     {'id': 'nain', 'n': 'Nain', 'asi': {'con': 2, 'wis': 1}, 'noms': ['Hodrik', 'Brunna', 'Thorin', 'Gerda', 'Durgan', 'Helga']},
     {'id': 'elfe', 'n': 'Elfe', 'asi': {'dex': 2, 'int': 1}, 'noms': ['Lysa', 'Thalion', 'Aelwen', 'Erevan', 'Sylvar', 'Naivara']},
+    {'id': 'goliath', 'n': 'Goliath', 'asi': {'str': 2, 'con': 1}, 'noms': ['Skipp', 'Kavaki', 'Thalai', 'Gauthak']},
+    {'id': 'genasi_eau', 'n': "Génasi de l'eau", 'asi': {'con': 2, 'wis': 1}, 'noms': ['Squall', 'Maris', 'Nerida', 'Coral']},
     {'id': 'halfelin', 'n': 'Halfelin', 'asi': {'dex': 2, 'cha': 1}, 'noms': ['Pip', 'Rosalie', 'Merry', 'Tobin', 'Linnet', 'Corrin']},
     {'id': 'drakeide', 'n': 'Drakéide', 'asi': {'str': 2, 'cha': 1}, 'noms': ['Kriv', 'Sora', 'Rhogar', 'Daar', 'Mehen', 'Jheri']},
     {'id': 'gnome', 'n': 'Gnome', 'asi': {'int': 2, 'con': 1}, 'noms': ['Zerin', 'Fibi', 'Nim', 'Orla', 'Bimpnottin', 'Wren']},
@@ -144,6 +146,8 @@ CARAC_ASI = (('FOR', 'str'), ('DEX', 'dex'), ('CON', 'con'), ('INT', 'int'), ('S
 
 def caracs(u):
     """6 caracteristiques D&D d'un personnage : tableau standard de sa classe + bonus de sa race. None si inconnu."""
+    if u.get('caracs'):          # personnage de joueur : ses caracteristiques de fiche font foi
+        return dict(u['caracs'])
     base = CARACS_CLASSE.get(u.get('classe_id'))
     if not base:
         return None
@@ -192,3 +196,50 @@ REGIMES = {
 
 # Portees en mode grille
 PORTEE = {'atk': 1, 'phys': 1, 'multi': 1, 'pierce': 2, 'mag': 3, 'heal': 3, 'all': 3}
+
+
+# ---------- Les personnages des joueurs de Samir (fiches du Drive, niveau 1 dans leur classe) ----------
+# caracs = valeurs des fiches ; pv et ca de la fiche gardes pour reference (le G.S.M. a sa propre echelle de PV).
+# Compagnons : Trixelle et Mitch sont des « joueurs non humains » (pilotes par leur joueur ou par le MJ).
+PERSOS_JOUEURS = [
+    {'id': 'kael', 'n': 'Kael', 'nom_complet': 'Kael Vent-des-Cimes', 'joueur': 'Antoine', 'race': 'demielfe', 'classe': 'rodeur',
+     'caracs': {'FOR': 14, 'DEX': 16, 'CON': 14, 'INT': 10, 'SAG': 18, 'CHA': 10}, 'skin': 'kael', 'fiche': 'feuille_perso_kael.pdf'},
+    {'id': 'milo', 'n': 'Milo', 'nom_complet': 'Milo', 'joueur': 'Oscar', 'race': 'halfelin', 'classe': 'barde',
+     'caracs': {'FOR': 10, 'DEX': 16, 'CON': 15, 'INT': 8, 'SAG': 8, 'CHA': 16}, 'ca': 14, 'skin': 'milo', 'fiche': 'Fiche_perso_Milo_ordi_portable.pdf'},
+    {'id': 'skipp', 'n': 'Skipp', 'nom_complet': "Skipp, Lame de Lang'pendu", 'joueur': 'Ewan', 'race': 'goliath', 'classe': 'occultiste',
+     'caracs': {'FOR': 10, 'DEX': 15, 'CON': 13, 'INT': 10, 'SAG': 10, 'CHA': 17}, 'pv': 9, 'ca': 13, 'skin': 'base', 'fiche': 'Skipp.pdf'},
+    {'id': 'squall', 'n': 'Squall', 'nom_complet': 'Squall Maelstrom', 'joueur': 'Eric', 'race': 'genasi_eau', 'classe': 'druide',
+     'caracs': {'FOR': 10, 'DEX': 14, 'CON': 16, 'INT': 10, 'SAG': 16, 'CHA': 8}, 'pv': 11, 'ca': 13, 'skin': 'squall', 'fiche': 'squall_maelstrom_new.pdf'},
+]
+COMPAGNONS_JOUEURS = [
+    {'id': 'trixelle', 'n': 'Trixelle', 'lien': 'kael', 'race': 'Pixie (Cour d\'Été)', 'classe': 'druide', 'tact': 'soutien',
+     'caracs': {'FOR': 2, 'DEX': 20, 'CON': 8, 'INT': 10, 'SAG': 14, 'CHA': 15}, 'pv': 20, 'ca': 18, 'skin': 'trixelle', 'taille': .45,
+     'fiche': 'Fiche Trixelle .pdf'},
+    {'id': 'mitch', 'n': 'Mitch', 'lien': 'milo', 'race': 'Grenouille céleste', 'classe': 'barde', 'tact': 'soutien',
+     'caracs': {'FOR': 2, 'DEX': 20, 'CON': 8, 'INT': 14, 'SAG': 16, 'CHA': 18}, 'pv': 15, 'ca': 18, 'skin': 'mitch', 'modele': 'Frog',
+     'fiche': 'Mitch G Frog - Handout.pdf'},
+]
+
+
+def mod(v):
+    return (v - 10) // 2
+
+
+def perso_joueur(d, ident, compagnon=False):
+    """Fabrique (modele, unite) G.S.M. a partir d'une fiche : base de la classe, ajustee par les modificateurs de la fiche."""
+    c = par_id(CLASSES, d['classe'])
+    k = d['caracs']
+    m = {'str': mod(k['FOR']), 'dex': mod(k['DEX']), 'con': mod(k['CON']), 'int': mod(k['INT']), 'wis': mod(k['SAG']), 'cha': mod(k['CHA'])}
+    b = stats_race(c['b'], m)
+    b = {x: max(1, int(round(v))) for x, v in b.items()}
+    r = par_id(RACES, d['race'])
+    race = r['n'] if r else d['race']
+    tpl = {'n': d['n'], 'g': c['g'], 'b': b, 'gr': c['gr'], 'sk': list(c['sk']), 'race': race, 'classe': c['n'], 'classe_id': c['id']}
+    u = {'id': ident, 'kind': 'assist' if compagnon else 'pj', 'name': d['n'], 'g': c['g'], 'lv': 1, 'xp': 0, 'hp': b['hp'], 'mhp': b['hp'],
+         'mp': b['mp'], 'mmp': b['mp'], 'atk': b['atk'], 'def': b['def'], 'mag': b['mag'], 'spd': b['spd'], 'wa': 0, 'wd': 0, 'px': 0.0, 'py': 0.0,
+         'race': race, 'classe': c['n'], 'classe_id': c['id'], 'caracs': dict(k), 'joueur_perso': d['id']}
+    if d.get('modele'):
+        u['modele'] = d['modele']
+    if d.get('taille'):
+        u['taille'] = d['taille']
+    return tpl, u
