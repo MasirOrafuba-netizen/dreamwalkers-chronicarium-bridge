@@ -96,10 +96,13 @@ Briques déjà récoltées : les dés du Kenney Boardgame Pack (CC0). Les mini-j
 - Le jeu s'ouvre sur le téléphone. Le résultat (réussi ou raté, score, palier 0 à 3) revient à la régie et au journal.
 - Aucun effet automatique sur la partie : c'est le MJ qui décide quoi en faire.
 
-## Mode Party (6/12, 06h35, Proposé)
-- Écran titre : « Mode Party (mini-jeux, Proposé) ». Code : `gsm/party.py` (règles), `scene3d.py` (plateau sur la TV), `pad.html` (bouton « Lancer le dé »), `mj.html` (suivi à la régie).
-- Plateau de 24 cases en boucle, posé sur le pré de l'arène : bleues (+3 pièces), rouges (-3), une étoile dorée (20 pièces) qui change de case une fois achetée. Les pions sont les héros.
-- Chaque joueur lance le dé (1 à 10) depuis son téléphone ; la régie peut le lancer à sa place.
-- Fin de tour : mini-jeu pour tous sur les téléphones (Récolte puis Timing en alternance) ; le meilleur score gagne 10 pièces ; 75 s maximum, les absents comptent 0.
-- 10 tours ; classement par étoiles puis par pièces ; « Rejouer » ou « Retour au titre ».
-- **À valider par Samir :** dé ou tirage d'une carte du « Deck de la fortune » (le Marcherêve rejette les dés) ; les chiffres ; des cases spéciales (événement, boutique) ou non.
+## Mode Party : le donjon en 5 cases en jeu de plateau (6/12, 06h50, Proposé)
+Le plateau façon vrai Mario Party (06h35) est **abandonné** : Samir veut un « donjon en 5 cases » en jeu de plateau, sur le modèle du jeu mobile Rogue Legend.
+- **1 plateau = 1 quête principale + quêtes secondaires + PNJ**, une thématique par île de l'archipel (repères : 1 Naufrage, 2 Gobelins, 3 Skavens, 4 Gobenains, 5 draco-végétal, 7 Fourmis Draconiques). Écran titre : « Donjon en 5 cases (jeu de plateau, Proposé) », puis choix du plateau.
+- **Quête principale :** les 5 étapes de Johnn Four (entrée et gardien, énigme ou rôle, piège ou contretemps, climax, récompense ou révélation), posées sur les cases 4, 8, 12, 16 et 20 ; on s'arrête sur chacune.
+- **Déplacement :** pas de dé (le Marcherêve les rejette) : on tire une carte du Deck de la fortune et on avance de sa valeur divisée par deux. Un 2 ne fait pas avancer et fait monter le Rejet.
+- **Les cases :** Défi (épreuve en mini-jeu sur les téléphones), Loot, Destin, PNJ (le MJ joue la scène), Quête (une quête secondaire du plateau), Repos (+25 % des PV).
+- **Les piles :** Salle, Défi, Loot, Destin, cartes 2 à 10 des 4 couleurs classiques, avec le tableau de « Résonance Onirique » (couleur = de quoi il s'agit, chiffre = ampleur ; DD et rareté selon ses tranches).
+- **Quête secondaire :** accomplie quand le groupe tire un Loot de sa couleur ; elle rapporte un Loot de plus.
+- **PNJ :** pris dans le lore (Capitaine du Rayon de l'Aube, Maelis la Rouge, Roi des Brumes ; Zerin, Hilda, Dorga, Thorgrim, Shara ; Kryss, Velrith, Zhar'Kal ; clans draco-végétaux ; gobelins du Gouffre des Racines). Les Skavens n'ont pas encore de lore : PNJ inventés et marqués Proposé.
+- **À valider par Samir :** tout le bloc ci-dessus est Proposé (voir TO-DO-NEXT).

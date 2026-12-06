@@ -86,7 +86,7 @@ function show(s){
  $('#stats').innerHTML=u?((KIND[u.k]||'')+(u.classe?' | '+u.classe:'')+' | N'+u.lv+(u.ombre?' | Ombre '+u.oh+'/'+u.omax:'')+'<div class="bar hp"><i style="width:'+(100*u.hp/u.mhp)+'%"></i></div>PV '+u.hp+'/'+u.mhp+'<div class="bar mp"><i style="width:'+(100*u.mp/Math.max(1,u.mmp))+'%"></i></div>PM '+u.mp+'/'+u.mmp):'';
  $('#mana').innerHTML=(s.mana==null)?'':'<div class="mh"><span>Chaos</span><span>Ordre</span></div><div class="mb"><i style="left:'+((s.mana+100)/2)+'%"></i></div>';
  $('#log').innerHTML=(s.log||[]).map(l=>'<div>'+l+'</div>').join('');
- const mk=JSON.stringify([s.battle,s.donne,s.party]);
+ const mk=JSON.stringify([s.battle,s.donne,s.donjon5]);
  if(mk===lastMenu&&s.mode===rt.dataset.m)return;lastMenu=mk;rt.dataset.m=s.mode;
  rt.style.display='none';tb.style.display='none';tb.innerHTML='';wait.textContent='';$('#ld').style.display='none';
  if(!u){wait.textContent="En attente d'affectation par le MJ";return;}
@@ -99,18 +99,18 @@ function show(s){
    const t=document.createElement('div');t.className='t';t.textContent=s.battle.title+(s.battle.grille?' (joystick + A pour viser)':'');tb.appendChild(t);
    s.battle.items.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>post({t:'pick',i:i,title:s.battle.title});tb.appendChild(b);});
   }else if(!(s.donne&&s.donne.je_soutiens))wait.textContent='Tour des autres...';
- }else if(s.mode==='party'&&s.party){
-  // Mode Party : le de se lance depuis le telephone du joueur dont c'est le tour
-  const P=s.party,moi=P.joueurs.find(j=>j.i===s.me);
+ }else if(s.mode==='party'&&s.donjon5){
+  // Plateau facon Rogue Legend : celui dont c'est le tour tire une carte (pas de de : le Marchereve les rejette)
+  const P=s.donjon5;
   tb.style.display='flex';
   const t=document.createElement('div');t.className='t';
-  t.textContent='Mode Party · tour '+P.tour+'/'+P.tours+(moi?' · '+moi.pieces+' pièces · '+moi.etoiles+' ★':'');tb.appendChild(t);
-  const cl=document.createElement('div');cl.className='t';cl.style.fontWeight='400';
-  cl.textContent=[...P.joueurs].sort((a,b)=>b.etoiles-a.etoiles||b.pieces-a.pieces).map(j=>j.nom+' '+j.etoiles+'★ '+j.pieces).join(' · ');tb.appendChild(cl);
-  if(P.a_moi){const b=document.createElement('button');b.type='button';b.textContent='🎲 Lancer le dé';b.style.fontSize='1.4rem';b.onclick=()=>{b.disabled=true;post({t:'de'});};tb.appendChild(b);}
-  else if(P.phase==='avance')wait.textContent='Dé : '+P.de+' ...';
-  else if(P.phase==='minijeu')wait.textContent='Mini-jeu en cours';
-  else if(P.phase==='fin')wait.textContent='Classement : '+(P.classement||[]).join(', ');
+  t.textContent=P.plateau+' · case '+Math.max(0,P.pos+1)+'/'+P.n+' · étape '+Math.min(5,P.etape+1)+'/5'+(P.rejet?' · Rejet '+P.rejet:'');tb.appendChild(t);
+  const d=document.createElement('div');d.className='t';d.style.fontWeight='400';
+  d.textContent=(P.prochaine_txt?'Prochaine étape : '+P.prochaine_txt:P.titre)+(P.en_cours.length?' · Quêtes : '+P.en_cours.join(' ; '):'');tb.appendChild(d);
+  if(P.a_moi){const b=document.createElement('button');b.type='button';b.textContent='🃏 Tirer une carte';b.style.fontSize='1.3rem';b.onclick=()=>{b.disabled=true;post({t:'tirer'});};tb.appendChild(b);}
+  else if(P.phase==='avance')wait.textContent='Carte : '+P.carte+' ...';
+  else if(P.phase==='defi')wait.textContent=P.defi+' · palier '+P.requis+' exigé';
+  else if(P.phase==='fin')wait.textContent='Quête terminée : '+P.butin.length+' Loot, '+P.destins.length+' Destin';
   else wait.textContent='Au tour de '+((P.joueurs.find(j=>j.i===P.actif)||{}).nom||'...');
  }else if(s.mode==='map'){rt.style.display='flex';}
  else wait.textContent=s.mode==='town'?'Le groupe est au village':'En attente du MJ...';

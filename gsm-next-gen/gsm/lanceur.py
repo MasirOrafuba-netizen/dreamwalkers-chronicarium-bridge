@@ -84,14 +84,31 @@ def demarrer(reconstruire=False):
     return _suite(reconstruire)
 
 
+def _fermer_anciens_serveurs():
+    """Un ancien serveur de manettes (d'un lancement precedent) peut encore tenir le port 8090 :
+    les telephones parleraient alors a un moteur arrete. On les ferme tous avant de relancer."""
+    import gc
+    from http.server import HTTPServer
+    for o in gc.get_objects():
+        try:
+            if type(o).__name__ == 'Serveur' and getattr(o, 'http', None) is not None:
+                o.arreter()
+            elif isinstance(o, HTTPServer) and o.server_address[1] == 8090:
+                o.shutdown()
+                o.server_close()
+        except Exception:
+            pass
+
+
 def _suite(reconstruire):
     preparer_niveau(reconstruire)
     m = Moteur(_dossier_sauvegarde())
+    _fermer_anciens_serveurs()
     s = Serveur(m)
     try:
         s.demarrer()
     except OSError as e:
-        unreal.log_warning('Serveur manettes : %s' % e)
+        unreal.log_error('Serveur manettes : port occupe (%s)' % e)
     sc = Scene(m)
     n = sc.precharger()
     unreal.log('GSM : %d modeles et animations precharges' % n)

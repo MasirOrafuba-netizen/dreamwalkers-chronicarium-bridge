@@ -159,33 +159,37 @@ def test_defaites():
         print('defaite %-9s -> %s puis %s | ombres=%s vacants=%s' % (regime, etat, m.mode + ':' + (m.MENUTITLE or ''), ombres, (m.G or {}).get('vacant')))
 
 def test_party(graine=1):
-    """Mode Party : partie complete de 10 tours, des lances depuis les telephones, mini-jeux, puis un mini-jeu sans reponse."""
-    random.seed(graine)
-    m = M.Moteur(tempfile.mkdtemp())
-    m.entree('pad', {'t': 'join', 'id': 'A', 'n': 1}); m.entree('pad', {'t': 'join', 'id': 'B', 'n': 2}); m.tick(0.01)
-    i = [l for l, _ in m.MENU].index('Mode Party (mini-jeux, Proposé)')
-    m.entree('mj', {'t': 'pick', 'i': i, 'title': m.MENUTITLE}); m.tick(0.01)
-    assert m.mode == 'party' and [j['i'] for j in m.PARTY.j] == [0, 1]
-    m.entree('pad', {'t': 'de', 'id': 'B'}); m.tick(0.01)
-    assert m.PARTY.phase == 'de', 'un joueur ne lance pas le de hors de son tour'
-    n = 0
-    while m.PARTY.phase != 'fin' and n < 6000:
-        n += 1
-        for k in m.PADS:
-            m.PADS[k]['vu'] = m.horloge
+    """Mode Party : chaque plateau d'ile se joue jusqu'au bout (cartes tirees depuis les telephones, epreuves, quetes)."""
+    from . import party as PA
+    from .plateaux import PLATEAUX
+    for pl in PLATEAUX:
+        random.seed(graine)
+        m = M.Moteur(tempfile.mkdtemp())
+        m.entree('pad', {'t': 'join', 'id': 'A', 'n': 1}); m.entree('pad', {'t': 'join', 'id': 'B', 'n': 2}); m.tick(0.01)
+        m.entree('mj', {'t': 'pick', 'i': [l for l, _ in m.MENU].index('Donjon en 5 cases (jeu de plateau, Proposé)'), 'title': m.MENUTITLE}); m.tick(0.01)
+        m.entree('mj', {'t': 'pick', 'i': [l for l, _ in m.MENU].index('%s (île %d)' % (pl['theme'], pl['repere'])), 'title': m.MENUTITLE}); m.tick(0.01)
         P = m.PARTY
-        if P.phase == 'de':
-            m.entree('pad', {'t': 'de', 'id': [k for k, p in m.PADS.items() if p['u'] == P.joueur()['i']][0]})
-        elif P.phase == 'minijeu' and P.tour < 10:
-            for k, p in m.PADS.items():
-                e = m.MINIJEUX.get(p['u'])
-                if e:
-                    m.entree('pad', {'t': 'minijeu', 'id': k, 'k': e['id'], 'r': {'ok': True, 'score': random.randint(0, 150), 'palier': 1}})
-        m.tick(0.05)
-    assert m.PARTY.phase == 'fin' and m.PARTY.tour == 10 and m.MENUTITLE == 'Fin du mode Party'
-    tot = [(j['nom'], j['etoiles'], j['pieces']) for j in m.PARTY.classement()]
-    assert all(p >= 0 for _, _, p in tot)
-    print('mode Party : OK', tot, 'duree simulee %.0f s' % m.horloge)
+        assert m.mode == 'party' and P.P['id'] == pl['id'] and [j['i'] for j in P.j] == [0, 1]
+        assert len(P.chemin) == 20 and [c['type'] for c in P.chemin].count('etape') == 5
+        m.entree('pad', {'t': 'tirer', 'id': 'B'}); m.tick(0.01)
+        assert P.phase == 'tirer', 'pas de tirage hors de son tour'
+        n = 0
+        while P.phase != 'fin' and n < 20000:
+            n += 1
+            for k in m.PADS:
+                m.PADS[k]['vu'] = m.horloge
+            if P.phase == 'tirer':
+                m.entree('pad', {'t': 'tirer', 'id': [k for k, p in m.PADS.items() if p['u'] == P.joueur()['i']][0]})
+            elif P.phase == 'defi':
+                for k, p in m.PADS.items():
+                    e = m.MINIJEUX.get(p['u'])
+                    if e:
+                        m.entree('pad', {'t': 'minijeu', 'id': k, 'k': e['id'], 'r': {'ok': True, 'score': 50, 'palier': random.randint(0, 3)}})
+            m.tick(0.05)
+        assert P.phase == 'fin' and P.etape_faite == 5 and P.pos == 19 and m.MENUTITLE == 'Fin du plateau', (pl['id'], P.phase, P.pos)
+        v = m.vue_pad('A')['donjon5']; assert v['cases'][19]['vu']
+        print('plateau %-14s OK : %d Loot, %d Destin, quetes %d/%d, Rejet %d' % (pl['id'], len(P.butin), len(P.destins), len(P.finies), len(pl['secondaires']), m.G.get('rejet', 0)))
+    assert PA.lire({'pile': 'defi', 'c': 'trefle', 'v': 9}) == 'Défi 9 de trèfle : agilité, DD 18'
 
 test_party()
 test_defaites()

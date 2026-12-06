@@ -116,7 +116,7 @@ def fabriquer(moteur):
                 m = json.loads(self.rfile.read(min(n, 100000)) or b'{}')
             except Exception:
                 return self._envoi(400, '{}')
-            if u.path == '/input' and isinstance(m, dict) and m.get('t') in ('move', 'act', 'pick', 'carte', 'abattre', 'minijeu', 'de') and isinstance(m.get('id'), str):
+            if u.path == '/input' and isinstance(m, dict) and m.get('t') in ('move', 'act', 'pick', 'carte', 'abattre', 'minijeu', 'tirer') and isinstance(m.get('id'), str):
                 moteur.entree('pad', m)
                 return self._envoi(200, '{}')
             if u.path == '/mj' and self._local() and isinstance(m, dict):
@@ -136,6 +136,8 @@ class Serveur:
     def demarrer(self):
         if self.http:
             return
+        # Windows : sans cela, un ancien serveur et le nouveau peuvent ecouter le meme port en meme temps
+        ThreadingHTTPServer.allow_reuse_address = False
         self.http = ThreadingHTTPServer(('0.0.0.0', self.port), fabriquer(self.moteur))
         self.http.daemon_threads = True
         self.fil = threading.Thread(target=self.http.serve_forever, name='gsm-serveur', daemon=True)
