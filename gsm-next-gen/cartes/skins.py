@@ -4,7 +4,7 @@ Modele suivi : « Squall - Planche 1 a 9 - Couleur » / « Planche 10 - Couleur 
 le cadre reste au trait (planche a colorier), le personnage est remplace par son sprite en couleur
 sur un fond sombre, et les ronds vides servent a marquer l'enseigne.
 On applique ce modele aux planches au trait de Kael Vent des Cimes, Milo et Trixelle (sprites colores du Drive).
-Mitch : pas de sprite colore dans le Drive -> planche au trait telle quelle.
+Mitch : pas de feuille de sprites dans le Drive -> son portrait peint en couleur au centre.
 Squall : la planche couleur existe deja -> utilisee telle quelle ; dos par enseigne (Dos 1 a 4) quand il existe."""
 import sys
 from PIL import Image, ImageDraw
@@ -27,7 +27,8 @@ SKINS = {
              'poses': {2: DOS, 3: DROITE, 4: FACE, 5: FACE, 6: DROITE, 7: FACE, 8: DOS, 9: FACE, 10: FACE}},
     'trixelle': {'planches': [(S + 'trixelle_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)], 'sprite': S + 'sprite_trixelle.png',
                  'poses': {2: FACE, 3: DROITE, 4: FACE, 5: 2, 6: 1, 7: DROITE, 8: FACE, 9: 1, 10: FACE}},
-    'mitch': {'planches': [(S + 'mitch_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)]},
+    # Mitch : pas de feuille de sprites dans le Drive ; on pose son portrait peint en couleur (« Mitch G. Frog Full »)
+    'mitch': {'planches': [(S + 'mitch_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)], 'portrait': S + 'mitch_full.png'},
 }
 
 
@@ -52,14 +53,14 @@ def pose(feuille, ligne):
     return case.crop((max(0, bb[0] - 4), max(0, bb[1] - 4), min(case.size[0], bb[2] + 4), min(case.size[1], bb[3] + 4))), fond
 
 
-def coloriser(cellule, sprite, fond):
+def coloriser(cellule, sprite, fond, lisse=False):
     """Modele Squall : rectangle sombre au centre de la carte au trait, sprite colore dedans (pixels nets)."""
     c = cellule.convert('RGBA')
     cw, ch = c.size
     bx0, by0, bx1, by1 = int(cw * 0.17), int(ch * 0.12), int(cw * 0.83), int(ch * 0.86)
     ImageDraw.Draw(c).rectangle((bx0, by0, bx1, by1), fill=fond + (255,))
     k = min((bx1 - bx0 - 8) / sprite.size[0], (by1 - by0 - 8) / sprite.size[1])
-    sp = sprite.resize((max(1, int(sprite.size[0] * k)), max(1, int(sprite.size[1] * k))), Image.NEAREST).convert('RGBA')
+    sp = sprite.resize((max(1, int(sprite.size[0] * k)), max(1, int(sprite.size[1] * k))), Image.LANCZOS if lisse else Image.NEAREST).convert('RGBA')
     c.alpha_composite(sp, (bx0 + (bx1 - bx0 - sp.size[0]) // 2, by0 + (by1 - by0 - sp.size[1]) // 2))
     return c
 
@@ -105,6 +106,11 @@ def construire(nom, cfg):
     for planche, vals, marges in cfg['planches']:
         for v, cell in zip(vals, cases(planche, marges)):
             arts.setdefault(v, cell)
+    if cfg.get('portrait'):
+        img = Image.open(cfg['portrait']).convert('RGB')
+        fond = img.getpixel((8, 8))
+        for v in list(arts):
+            arts[v] = coloriser(arts[v], img, fond, lisse=True)
     if cfg.get('sprite'):
         for v in list(arts):
             sp, fond = pose(cfg['sprite'], cfg['poses'].get(v, FACE))

@@ -1,4 +1,5 @@
-"""Cartes de La Donne pour la TV (Unreal), d'apres le gabarit de Samir « la-donne-deck-a-imprimer-a4.html » (Drive) :
+"""Cartes de La Donne pour la TV (Unreal). Faces et terrain : gabarits vierges de Samir (« Planche 1 a 9 » et « Planche 10 »),
+ronds remplis par l'enseigne, contenu du « deck a imprimer A4 ». Ancienne mise en page d'apres le gabarit de Samir « la-donne-deck-a-imprimer-a4.html » (Drive) :
 coins valeur + enseigne (4 lettres), cadre, grande valeur, art d'enseigne, nom, legende du domaine, 2 « MAUDIT ».
 Briques reprises : dos Kenney Boardgame Pack (CC0), icones game-icons.net (CC-BY 3.0 : Lorc, Delapouite), police Cinzel (OFL).
 Couleurs par enseigne : ajout pour l'ecran (le deck papier est a colorier a la main)."""
@@ -19,6 +20,7 @@ TERRAIN = {'position': ('POSITION AVANTAGEUSE', 9, 'PERMANENTE', 'CIBLÉE'), 'co
            'fetiche': ('FÉTICHE DE FORTUNE', 7, 'ÉPHÉMÈRE', 'CIBLÉE'), 'instable': ('TERRAIN INSTABLE', 5, 'ÉPHÉMÈRE', 'AoE'),
            'relais': ("RELAIS D'ALLIÉ", 6, 'ÉPHÉMÈRE', 'CIBLÉE'), 'camp': ('CAMP RETRANCHÉ', 10, 'PERMANENTE', 'CIBLÉE'),
            'marque': ('MARQUE DU PLAN', 4, 'ÉPHÉMÈRE', 'AoE'), 'barricade': ('BARRICADE', 8, 'PERMANENTE', 'AoE')}
+ROMAIN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI']
 TAROT_NOMS = ['Le Bateleur', 'La Papesse', "L'Impératrice", "L'Empereur", 'Le Pape', "L'Amoureux", 'Le Chariot', 'La Justice', "L'Ermite",
               'La Roue', 'La Force', 'Le Pendu', "L'Arcane sans nom", 'Tempérance', 'Le Diable', 'La Maison Dieu', "L'Étoile", 'La Lune',
               'Le Soleil', 'Le Jugement']
@@ -74,47 +76,114 @@ def coins(im, d, v, code, coul):
         im.alpha_composite(c.rotate(180) if rot else c)
 
 
+GAB_X, GAB_Y = [57, 320, 585, 848], [62, 427, 793, 1160]
+
+
+def gabarit(v):
+    """Case vierge du gabarit de Samir (« Planche 1 a 9 » / « Planche 10 », Drive Squall/Prototype) pour la valeur v."""
+    from PIL import ImageOps
+    if v == 10:
+        src, i = 'src/gabarit_10.jpg', 0
+    else:
+        src, i = 'src/gabarit_1-9.jpg', v - 1
+    im = Image.open(src).convert('L')
+    r, c = divmod(i, 3)
+    cell = im.crop((GAB_X[c], GAB_Y[r], GAB_X[c + 1], GAB_Y[r + 1]))
+    cell = ImageOps.autocontrast(cell, cutoff=2)                 # papier photographie -> blanc net
+    cell = cell.point(lambda x: 255 if x > 200 else x)
+    out = cell.convert('RGBA').resize((W, H), Image.LANCZOS)
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).rounded_rectangle((6, 4, W - 7, H - 5), 16, fill=255)   # bords de la photo retires
+    out.putalpha(m)
+    return out
+
+
+def rond(im, cx, cy, r, ens, c):
+    """Remplit un rond vide du gabarit avec l'enseigne."""
+    d = ImageDraw.Draw(im)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 255), outline=c + (255,), width=3)
+    t = int(r * 1.4)
+    im.alpha_composite(icone(ens, t, c), (int(cx - t / 2), int(cy - t / 2)))
+
+
+def trouver_rond(cell, x0, y0, x1, y1):
+    """Cherche le rond vide du gabarit dans une zone : centre et rayon ou l'anneau d'encre est le plus net."""
+    import math
+    g = cell.convert('L')
+    best = (0, None)
+    for r in range(14, 26, 2):
+        pts = [(math.cos(k / 40 * 6.2832), math.sin(k / 40 * 6.2832)) for k in range(40)]
+        for cy in range(y0, y1, 2):
+            for cx in range(x0, x1, 2):
+                encre = sum(1 for dx, dy in pts if 0 <= int(cx + r * dx) < W and 0 <= int(cy + r * dy) < H and g.getpixel((int(cx + r * dx), int(cy + r * dy))) < 150)
+                dedans = g.getpixel((cx, cy)) > 200
+                if dedans and encre > best[0]:
+                    best = (encre, (cx, cy, r))
+    return best[1] if best[0] >= 30 else None
+
+
 def face(v, ens):
     c = COUL[ens]
     code, dom = DECK[ens]
-    maudit = v == 2
-    im, d = base(c, maudit)
-    coins(im, d, v, code[:4], c)
-    if maudit:
-        centre(d, 58, 'MAUDIT', police(13, sans=True), NOIR)
-    centre(d, 80, str(v), police(84), c)
-    ic = 78
-    im.alpha_composite(icone(ens, ic, c), ((W - ic) // 2, 200))
-    centre(d, 280, code, police(15, sans=True), c)
-    centre(d, 302 + 0, '', police(10, sans=True), c)
-    leg = 'MAUDIT · +1 REJET · À CRU = FIASCO' if maudit else dom
-    centre(d, 299, leg, police(10 if len(leg) > 30 else 11, sans=True), (70, 70, 70))
+    im = gabarit(v)
+    d = ImageDraw.Draw(im)
+    for zone in ((14, 60, 70, 130), (186, 240, 246, 330)):
+        t = trouver_rond(im, *zone)
+        if t:
+            rond(im, t[0], t[1], t[2], ens, c)
+    ic = 96
+    im.alpha_composite(icone(ens, ic, c), ((W - ic) // 2, 118))
+    centre(d, 222, code, police(17, sans=True), c)
+    leg = 'MAUDIT · +1 REJET · À CRU = FIASCO' if v == 2 else dom
+    lignes, cur = [], ''
+    for mot in leg.split(' '):
+        if len(cur) + len(mot) > 20 and cur:
+            lignes.append(cur); cur = mot
+        else:
+            cur = (cur + ' ' + mot).strip()
+    lignes.append(cur)
+    for i, l in enumerate(lignes):
+        centre(d, 246 + 14 * i, l, police(10, sans=True), (60, 60, 60))
+    if v == 2:
+        centre(d, 92, 'MAUDIT', police(13, sans=True), (20, 20, 20))
     return im
 
 
 def atout(n):
+    """Atout (arcane du tarot, REGLES §3 et §5) : carte du MJ, a ne pas confondre avec les cartes 2-10 des joueurs."""
     c = COUL['Atout']
-    im, d = base(c)
-    coins(im, d, n, '★', c)
-    centre(d, 80, str(n), police(84), c)
-    ic = 70
-    im.alpha_composite(icone('Atout', ic, c), ((W - ic) // 2, 204))
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((1, 1, W - 2, H - 2), 16, fill=(40, 28, 60, 255), outline=(245, 197, 66, 255), width=5)
+    d.rounded_rectangle((12, 12, W - 13, H - 13), 10, fill=(250, 236, 200, 255), outline=(150, 110, 20, 255), width=2)
+    centre(d, 22, 'ATOUT', police(18, sans=True), (90, 60, 10))
+    centre(d, 46, ROMAIN[n], police(64), c)
+    ic = 84
+    im.alpha_composite(icone('Atout', ic, c), ((W - ic) // 2, 140))
     p = next(x for x in PALIERS if n <= x['max'])
-    centre(d, 280, (TAROT_NOMS[n - 1] if n <= len(TAROT_NOMS) else "L'INCONNU").upper(), police(14, sans=True), c)
-    centre(d, 299, LEGENDE[p['nom']], police(10, sans=True), (70, 70, 70))
+    centre(d, 240, (TAROT_NOMS[n - 1] if n <= len(TAROT_NOMS) else "L'INCONNU").upper(), police(17, sans=True), (90, 60, 10))
+    d.rounded_rectangle((24, 284, W - 25, 340), 8, fill=(40, 28, 60, 255))
+    centre(d, 292, 'TÂCHE ' + LEGENDE[p['nom']].split(' · ')[0], police(13, sans=True), (245, 197, 66))
+    centre(d, 314, 'IL FAUT : ' + LEGENDE[p['nom']].split(' · ')[1], police(12, sans=True), (255, 255, 255))
     return im
 
 
 def terrain(cle):
     nom, val, duree, portee = TERRAIN[cle]
     c = COUL['Terrain']
-    im, d = base(c)
-    coins(im, d, val, 'TERR', c)
-    centre(d, 80, str(val), police(84), c)
-    ic = 74
-    im.alpha_composite(icone('Terrain', ic, c), ((W - ic) // 2, 202))
-    centre(d, 280, nom, police(13, sans=True), c)
-    centre(d, 299, 'TERRAIN · %s · %s' % (duree, portee), police(10, sans=True), (70, 70, 70))
+    im = gabarit(val)
+    d = ImageDraw.Draw(im)
+    for zone in ((14, 60, 70, 130), (186, 240, 246, 330)):
+        t = trouver_rond(im, *zone)
+        if t:
+            rond(im, t[0], t[1], t[2], 'Terrain', c)
+    ic = 84
+    im.alpha_composite(icone('Terrain', ic, c), ((W - ic) // 2, 122))
+    centre(d, 218, nom if len(nom) < 18 else nom[:nom.rfind(' ', 0, 18)], police(13, sans=True), c)
+    if len(nom) >= 18:
+        centre(d, 236, nom[nom.rfind(' ', 0, 18) + 1:], police(13, sans=True), c)
+    centre(d, 256, 'TERRAIN · %s' % duree, police(9, sans=True), (60, 60, 60))
+    centre(d, 270, 'PORTÉE %s' % portee, police(9, sans=True), (60, 60, 60))
     return im
 
 

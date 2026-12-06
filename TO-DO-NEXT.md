@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-05 20:35 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-06 (nuit) (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -84,7 +84,8 @@ Details : `gsm-next-gen/LA-DONNE-SKINS-MINIJEUX.md`.
 - FAIT : cartes a l'ecran (TV : Atout, tapis, dos de la main ; telephone : sa main en images ; regie : tout). Deck de base d'apres le "deck a imprimer A4" du Drive. Skins des decks d'apres le Drive (modele : planche couleur de Squall) : Squall, Kael Vent des Cimes, Milo, Trixelle finalises ; Mitch au trait. Le MJ choisit la skin de chaque heros a la regie.
 - CORRIGE : evenements du meme instant ignores par la 3D (coups, soins, effets) : numerotes un par un.
 - A VALIDER par Samir : ordre des enseignes pour Artificier et classes magitek (pas de tableau officiel) ; compagnons qui jouent seuls leur meilleure combinaison ; ennemis en resolution classique (Cour pas encore ecrite) ; portee des cartes terrain ; Squall couleur ou Squall 2.0.
-- MANQUE dans le Drive : sprite couleur de Mitch, planche de deck de Skipp, dos Squall Parchemins et Coupes.
+- CORRIGE (6/12, demande de Samir) : deck de base refait sur SES gabarits (Planche 1 a 9 / Planche 10) ; Atout rendu bien distinct des cartes de joueurs ; Mitch en couleur (portrait peint).
+- MANQUE dans le Drive : planche de deck de Skipp, dos Squall Parchemins et Coupes, gabarit d'Atout et dos de base de Samir (si existants).
 - MINI-JEUX (mode "Mario Party", a part, hors ligne, pack de base) : garder Recolte et Timing ; ameliorer Alignement, Fusion, Pieges ; refaire dans Unreal Sequence, Memoire, Brute ; Alchimie et Quete personnelle restent en campagne. Reste a faire : le plateau (cases, des, pieces, etoiles), l'ordre des tours, le choix du mini-jeu, le classement.
 
 ### Prochaines etapes (enchainees sans attendre)

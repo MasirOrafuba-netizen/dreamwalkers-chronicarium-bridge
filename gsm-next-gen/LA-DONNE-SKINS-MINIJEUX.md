@@ -31,15 +31,13 @@ G.S.M. Next Gen V1 · 5 décembre 2026, soir · tout ce qui est nouveau reste **
 
 ## 2. Les cartes
 
-**Deck de base :**
-- Mise en page reprise du « deck à imprimer A4 » du Drive : coins valeur + enseigne, cadre, grande valeur, art d'enseigne, nom, légende du domaine, 2 « MAUDIT ».
-- Atouts avec les noms du tarot du même fichier ; légendes des paliers selon REGLES v11.
-- 8 cartes terrain.
-- Briques reprises :
-  - dos : Kenney Boardgame Pack (CC0) ;
-  - icônes : game-icons.net (CC-BY 3.0) ;
-  - police : Cinzel (OFL).
-- Couleurs par enseigne pour l'écran (le deck papier reste à colorier à la main).
+**Deck de base (corrigé le 6/12) :**
+- Faces et cartes terrain sur **les gabarits vierges de Samir**, « Planche 1 à 9 » et « Planche 10 » (Drive, Squall/Prototype) : cadre marin, chiffre en coin, ronds vides.
+- Les ronds sont remplis par l'enseigne (icône game-icons.net, CC-BY 3.0, à sa couleur).
+- Au centre, le contenu du « deck à imprimer A4 » : enseigne, son domaine, « MAUDIT » sur les 2.
+- **Atouts :** pas de gabarit d'Atout dans le Drive, donc carte à part, bien distincte des cartes 2 à 10 des joueurs : mot « ATOUT », chiffre romain, nom du tarot, tâche et main exigée (REGLES v11).
+- **Dos :** Kenney Boardgame Pack (CC0) en attendant un dos de Samir.
+- **Mitch :** sa planche reçoit maintenant son portrait peint en couleur (« Mitch G. Frog Full »), faute de feuille de sprites.
 
 **Skins (Drive de Samir)** : modèle = « Squall - Planche 1 à 9 - Couleur » : cadre au trait, sprite en couleur sur fond sombre, ronds pour l'enseigne.
 
@@ -49,7 +47,7 @@ G.S.M. Next Gen V1 · 5 décembre 2026, soir · tout ce qui est nouveau reste **
 | Kael Vent des Cimes (Antoine) | planche au trait 1-9 + dos « Kael & Trixelle » + sprites couleur | finalisé sur le modèle Squall ; le 10 reprend le 9 (la planche va de 1 à 9) |
 | Milo (Oscar) | planche au trait 2-10 + sprites couleur | finalisé sur le modèle Squall |
 | Trixelle | planche « Deck Joker Trixelle » 2-10 + sprites « Mode Automne » | finalisé ; petites bavures d'ailes au découpage des sprites |
-| Mitch G. Frog | planche au trait 2-10 | **pas de sprite couleur dans le Drive** (seulement le portrait peint) : reste au trait |
+| Mitch G. Frog | planche au trait 2-10 + portrait peint « Mitch G. Frog Full » | finalisé avec le portrait en couleur (pas de feuille de sprites dans le Drive) |
 | Skipp (Ewan) | sprites couleur | **pas de planche de deck dans le Drive** : à créer |
 | Squall 2.0 | planche au trait 2-10 | non utilisée tant que tu n'as pas choisi entre Squall couleur et Squall 2.0 |
 
