@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-06 05h35 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-06 05h45 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -86,7 +86,7 @@ Details : `gsm-next-gen/LA-DONNE-SKINS-MINIJEUX.md`.
 - A VALIDER par Samir : ordre des enseignes pour Artificier et classes magitek (pas de tableau officiel) ; compagnons qui jouent seuls leur meilleure combinaison ; ennemis en resolution classique (Cour pas encore ecrite) ; portee des cartes terrain ; Squall couleur ou Squall 2.0.
 - CORRIGE (6/12, demande de Samir) : deck de base refait sur SES gabarits (Planche 1 a 9 / Planche 10) ; Atout rendu bien distinct des cartes de joueurs.
 - CORRIGE (6/12, 05h) : Atouts = tarot A JOUER (chiffre arabe, tete-beche, tache + main exigee), aucun nom d'arcane ni symbole divinatoire. Importes dans Unreal (21/21).
-- CORRIGE (6/12, 05h30) : Mitch apparait en SIMPLE GRENOUILLE VERTE sur ses cartes (le portrait peint montrait sa forme revelee : retire). Grenouille rendue dans Unreal (modele Frog Quaternius CC0, 4 vues), 54 cartes S_mitch reimportees, jeu relance.
+- CORRIGE (6/12, 05h45) : Mitch sur ses cartes = SA grenouille fournie par Samir, la forme monture sellee "visible par le groupe" du handout Mitch G Frog (et non une grenouille 3D generique). 54 cartes S_mitch reimportees dans Unreal, jeu relance.
 - MANQUE dans le Drive : planche de deck de Skipp, dos Squall Parchemins et Coupes, gabarit d'Atout et dos de base de Samir (si existants).
 - MINI-JEUX (mode "Mario Party", a part, hors ligne, pack de base) : garder Recolte et Timing ; ameliorer Alignement, Fusion, Pieges ; refaire dans Unreal Sequence, Memoire, Brute ; Alchimie et Quete personnelle restent en campagne. Reste a faire : le plateau (cases, des, pieces, etoiles), l'ordre des tours, le choix du mini-jeu, le classement.
 

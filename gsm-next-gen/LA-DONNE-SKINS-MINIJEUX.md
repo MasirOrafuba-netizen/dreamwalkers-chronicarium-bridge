@@ -37,7 +37,7 @@ G.S.M. Next Gen V1 · 5 décembre 2026, soir · tout ce qui est nouveau reste **
 - Au centre, le contenu du « deck à imprimer A4 » : enseigne, son domaine, « MAUDIT » sur les 2.
 - **Atouts (corrigé le 6/12) :** tarot **à jouer** (Tarot Nouveau), pas le tarot divinatoire : ni nom d'arcane ni symbole. Chiffre arabe en coin et au centre, dessin tête-bêche comme les vrais atouts de tarot, bandeau avec la tâche et la main exigée (REGLES v11). Rendu bien distinct des cartes 2 à 10 des joueurs.
 - **Dos :** Kenney Boardgame Pack (CC0) en attendant un dos de Samir.
-- **Mitch (corrigé le 6/12) :** il apparaît en **simple petite grenouille verte** (« parfaitement ordinaire en apparence », MITCH G). Le portrait peint montrait sa forme révélée : retiré. Aucune image de lui en simple grenouille dans le Drive, donc 4 vues (profil gauche, profil droit, dos, face) rendues **dans Unreal** à partir du modèle Frog de Quaternius (CC0), posées au centre de sa planche comme les sprites de Squall.
+- **Mitch (corrigé le 6/12, 05h40) :** ses cartes montrent **sa grenouille, celle fournie par Samir** : la « Forme monture (visible par le groupe) », sellée, tirée de « Mitch G Frog - Handout ». Ni la forme connue de Milo seul (chapeau, canne), ni sa vraie forme de Couatl. Image en entier au centre de sa planche, fond prolongé.
 
 **Skins (Drive de Samir)** : modèle = « Squall - Planche 1 à 9 - Couleur » : cadre au trait, sprite en couleur sur fond sombre, ronds pour l'enseigne.
 
@@ -47,7 +47,7 @@ G.S.M. Next Gen V1 · 5 décembre 2026, soir · tout ce qui est nouveau reste **
 | Kael Vent des Cimes (Antoine) | planche au trait 1-9 + dos « Kael & Trixelle » + sprites couleur | finalisé sur le modèle Squall ; le 10 reprend le 9 (la planche va de 1 à 9) |
 | Milo (Oscar) | planche au trait 2-10 + sprites couleur | finalisé sur le modèle Squall |
 | Trixelle | planche « Deck Joker Trixelle » 2-10 + sprites « Mode Automne » | finalisé ; petites bavures d'ailes au découpage des sprites |
-| Mitch G. Frog | planche au trait 2-10 + grenouille verte rendue dans Unreal (Frog, Quaternius CC0), 4 vues | finalisé en simple grenouille ; sa forme révélée n'apparaît sur aucune carte |
+| Mitch G. Frog | planche au trait 2-10 + sa grenouille monture sellée (handout, forme visible par le groupe) | finalisé |
 | Skipp (Ewan) | sprites couleur | **pas de planche de deck dans le Drive** : à créer |
 | Squall 2.0 | planche au trait 2-10 | non utilisée tant que tu n'as pas choisi entre Squall couleur et Squall 2.0 |
 

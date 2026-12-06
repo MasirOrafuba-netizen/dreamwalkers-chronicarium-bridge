@@ -4,8 +4,7 @@ Modele suivi : « Squall - Planche 1 a 9 - Couleur » / « Planche 10 - Couleur 
 le cadre reste au trait (planche a colorier), le personnage est remplace par son sprite en couleur
 sur un fond sombre, et les ronds vides servent a marquer l'enseigne.
 On applique ce modele aux planches au trait de Kael Vent des Cimes, Milo et Trixelle (sprites colores du Drive).
-Mitch : il apparait en simple petite grenouille verte (sa vraie forme reste cachee) ; pas de sprite dans le Drive,
-donc 4 vues rendues dans Unreal depuis le modele Frog (Quaternius, CC0) : profil gauche, profil droit, dos, face.
+Mitch : sa grenouille fournie par Samir, la forme monture sellee visible par le groupe (handout Mitch G Frog).
 Squall : la planche couleur existe deja -> utilisee telle quelle ; dos par enseigne (Dos 1 a 4) quand il existe."""
 import sys
 from PIL import Image, ImageDraw
@@ -28,10 +27,8 @@ SKINS = {
              'poses': {2: DOS, 3: DROITE, 4: FACE, 5: FACE, 6: DROITE, 7: FACE, 8: DOS, 9: FACE, 10: FACE}},
     'trixelle': {'planches': [(S + 'trixelle_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)], 'sprite': S + 'sprite_trixelle.png',
                  'poses': {2: FACE, 3: DROITE, 4: FACE, 5: 2, 6: 1, 7: DROITE, 8: FACE, 9: 1, 10: FACE}},
-    # Mitch : simple grenouille verte (« parfaitement ordinaire en apparence », MITCH G), jamais sa forme revelee
-    'mitch': {'planches': [(S + 'mitch_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)],
-              'vues': [S + 'mitch_grenouille_%d.png' % i for i in range(4)],     # 0 profil g., 1 profil d., 2 dos, 3 face
-              'poses_vues': {2: 2, 3: 1, 4: 3, 5: 0, 6: 1, 7: 3, 8: 2, 9: 0, 10: 3}},
+    # Mitch : SA grenouille, « Forme monture (visible par le groupe) » du handout « Mitch G Frog - Handout » (Drive de Samir)
+    'mitch': {'planches': [(S + 'mitch_2-10.jpg', [2, 3, 4, 5, 6, 7, 8, 9, 10], None)], 'portrait': S + 'mitch_monture.png'},
 }
 
 
@@ -65,6 +62,23 @@ def coloriser(cellule, sprite, fond, lisse=False):
     k = min((bx1 - bx0 - 8) / sprite.size[0], (by1 - by0 - 8) / sprite.size[1])
     sp = sprite.resize((max(1, int(sprite.size[0] * k)), max(1, int(sprite.size[1] * k))), Image.LANCZOS if lisse else Image.NEAREST).convert('RGBA')
     c.alpha_composite(sp, (bx0 + (bx1 - bx0 - sp.size[0]) // 2, by0 + (by1 - by0 - sp.size[1]) // 2))
+    return c
+
+
+def remplir(cellule, img):
+    """Image du personnage en entier dans le cadre central de la planche ; son propre fond est prolonge en haut et en bas."""
+    c = cellule.convert('RGBA')
+    cw, ch = c.size
+    bx0, by0, bx1, by1 = int(cw * 0.17), int(ch * 0.12), int(cw * 0.83), int(ch * 0.86)
+    bw, bh = bx1 - bx0, by1 - by0
+    k = bw / img.size[0]
+    r = img.convert('RGB').resize((bw, max(1, int(img.size[1] * k))), Image.LANCZOS)
+    y = max(0, (bh - r.size[1]) // 2)
+    fond = Image.new('RGB', (bw, bh))
+    fond.paste(r.crop((0, 0, bw, 1)).resize((bw, y + 1)), (0, 0))                      # haut : ligne du haut etiree
+    fond.paste(r.crop((0, r.size[1] - 1, bw, r.size[1])).resize((bw, bh - y - r.size[1] + 1)), (0, y + r.size[1] - 1))
+    fond.paste(r, (0, y))
+    c.paste(fond.convert('RGBA'), (bx0, by0))
     return c
 
 
@@ -113,7 +127,7 @@ def construire(nom, cfg):
         img = Image.open(cfg['portrait']).convert('RGB')
         fond = img.getpixel((8, 8))
         for v in list(arts):
-            arts[v] = coloriser(arts[v], img, fond, lisse=True)
+            arts[v] = remplir(arts[v], img)
     if cfg.get('vues'):
         for v in list(arts):
             sp = Image.open(cfg['vues'][cfg['poses_vues'].get(v, 3)]).convert('RGBA')
