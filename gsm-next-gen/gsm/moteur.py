@@ -35,6 +35,9 @@ atk_of = lambda s: s['atk'] + 2 * (s.get('wa') or 0)
 def_of = lambda s: s['def'] + 2 * (s.get('wd') or 0)
 ENS_STAT = {'Epees': 'atk', 'Batons': 'spd', 'Boucliers': 'def', 'Deniers': 'mag'}
 # Skins de decks (planches du Drive de Samir, finalisees sur le modele de la planche couleur de Squall)
+# Mini-jeux du v2.5 servis aux telephones (verdict LA-DONNE-SKINS-MINIJEUX : a garder tels quels)
+MINIJEUX_TEL = {'recolte': 'Récolte', 'timing': 'Timing'}
+MINIJEUX_PARAMS = {'recolte': {'objectif': 30, 'secondes': 15}, 'timing': {'manches': 3}}
 SKINS_DECK = ['base', 'squall', 'kael', 'milo', 'trixelle', 'mitch']
 SKINS_DOS = {'squall', 'kael'}
 SKINS_DOS_ENSEIGNE = {'squall': ('Epees', 'Batons', 'Boucliers', 'Deniers')}
@@ -96,6 +99,8 @@ class Moteur:
         self.profil = Profil(self._lire_reglage('profil', 'soft16'))
         self.LD = {'on': bool(self._lire_reglage('ld', True)), 'eng': None, 'decks': {}, 'sr': 2, 'table': []}
         self.DONNE = None      # donne en cours (La Donne, §3)
+        self.MINIJEUX = {}     # mini-jeux envoyes aux telephones : index du heros -> {'id', 'jeu', 'params'}
+        self.MJ_RESULTATS = [] # derniers resultats renvoyes par les telephones
         self.saisie = None     # (titre, callback) quand le MJ doit taper un texte
         self.uid_n = 0
         self.net_url = ''
@@ -305,6 +310,8 @@ class Moteur:
                 self.ld_soutenir(u, ident)
         elif t == 'abattre' and cur_ok and self.DONNE:
             self.ld_abattre()
+        elif t == 'minijeu' and self.G and p['u'] is not None:
+            self.mini_resultat(p['u'], m.get('k'), m.get('r'))
 
     def on_mj(self, m):
         """Ordres de la regie MJ (navigateur du PC)."""
@@ -332,6 +339,37 @@ class Moteur:
         elif t == 'gm':
             self.gm_action(m.get('a'), m)
 
+    # ---------- mini-jeux sur les telephones (v2.5, mode Party) ----------
+    def mini_envoyer(self, jeu, u=None):
+        """Le MJ envoie un mini-jeu a un heros (u) ou a tous les heros tenus par un telephone."""
+        if not self.G:
+            return
+        tenus = sorted(set(p['u'] for p in self.PADS.values() if p['u'] is not None and p['u'] < len(self.G['party'])))
+        try:
+            cibles = [int(u)] if u not in (None, '', 'tous') else tenus
+        except (TypeError, ValueError):
+            cibles = tenus
+        if not cibles:
+            self.say('Aucun téléphone connecté pour le mini-jeu %s.' % MINIJEUX_TEL[jeu])
+            return
+        self.n_mini = getattr(self, 'n_mini', 0) + 1
+        for i in cibles:
+            if 0 <= i < len(self.G['party']):
+                self.MINIJEUX[i] = {'id': '%d-%d' % (self.n_mini, i), 'jeu': jeu, 'params': dict(MINIJEUX_PARAMS.get(jeu, {}))}
+        self.say('Mini-jeu %s envoyé à : %s.' % (MINIJEUX_TEL[jeu], ', '.join(self.G['party'][i]['name'] for i in cibles if 0 <= i < len(self.G['party']))))
+
+    def mini_resultat(self, i, ident, r):
+        en = self.MINIJEUX.get(i)
+        if not en or en['id'] != ident or not isinstance(r, dict):
+            return
+        del self.MINIJEUX[i]
+        u = self.G['party'][i]
+        res = {'heros': u['name'], 'jeu': en['jeu'], 'ok': bool(r.get('ok')), 'score': int(r.get('score') or 0),
+               'palier': max(0, min(3, int(r.get('palier') or 0)))}
+        self.MJ_RESULTATS = (self.MJ_RESULTATS + [res])[-12:]
+        self.evt(type='minijeu', uid=u.get('uid'), **{k: res[k] for k in ('jeu', 'ok', 'score', 'palier')})
+        self.say('%s, mini-jeu %s : %s, score %d, palier %d.' % (u['name'], MINIJEUX_TEL[en['jeu']], 'réussi' if res['ok'] else 'raté', res['score'], res['palier']))
+
     def gm_boutons(self):
         if not self.G or self.VIEW != 'mj':
             return []
@@ -343,6 +381,10 @@ class Moteur:
             b.append(('ld_terrain', 'Poser une carte terrain (%d sur la table)' % len(self.LD.get('table', []))))
             if self.LD.get('table'):
                 b.append(('ld_retirer', 'Retirer les cartes terrain'))
+        for k, n in MINIJEUX_TEL.items():
+            b.append(('mini_' + k, 'Mini-jeu %s : envoyer aux téléphones' % n))
+        if self.MINIJEUX:
+            b.append(('mini_stop', 'Annuler les mini-jeux en cours (%d)' % len(self.MINIJEUX)))
         if self.mode == 'map':
             b += [('tpt', 'Tour par tour'), ('grille', 'Tactique (grille)')]
         if self.mode == 'battle':
@@ -354,6 +396,13 @@ class Moteur:
         return b
 
     def gm_action(self, a, m=None):
+        if a and a.startswith('mini_') and a[5:] in MINIJEUX_TEL:
+            self.mini_envoyer(a[5:], (m or {}).get('u'))
+            return
+        if a == 'mini_stop':
+            self.MINIJEUX = {}
+            self.say('Le MJ annule les mini-jeux en cours.')
+            return
         if a == 'ld_sr':
             sr = (self.DONNE['sr'] if self.DONNE else self.LD.get('sr', 2)) % 10 + 1
             sr = max(2, sr)
@@ -1998,6 +2047,7 @@ class Moteur:
                 bt = {'cur': cur, 'title': self.MENUTITLE, 'items': [i[0] for i in self.MENU], 'grille': bool(self.B.get('grid') and self.B.get('sel'))}
             u = self.G['party'][me] if (self.G and me is not None and me < len(self.G['party'])) else None
             return {'mode': self.mode, 'me': me, 'unit': self._unite_vue(u) if u else None, 'battle': bt, 'donne': self.vue_donne(u),
+                    'minijeu': self.MINIJEUX.get(me) if me is not None else None,
                     'mana': self.G['mana'] if (self.G and abs(self.G['mana']) >= MANA_REVEAL) else None,
                     'log': self.LOG[-3:], 'v': self.version}
 
@@ -2063,6 +2113,8 @@ class Moteur:
                     'profil': self.profil.courant, 'profils': [[k, v['label'], v['pegi']] for k, v in PROFILS.items()],
                     'gm': self.gm_boutons(), 'ld': self.LD['on'],
                     'donne': self.vue_donne(self.DONNE['c'] if self.DONNE else None),
+                    'minijeux': [[self.G['party'][i]['name'], e['jeu']] for i, e in self.MINIJEUX.items()] if G else [],
+                    'mini_res': self.MJ_RESULTATS[-6:],
                     'skins': SKINS_DECK, 'skin_de': [self.skin_de(c['name']) for c in G['party']] if G else [],
                     'pads': [{'id': k, 'n': p['n'], 'u': p['u']} for k, p in self.PADS.items()],
                     'saisie': self.saisie[0] if self.saisie else None, 'url': self.net_url,

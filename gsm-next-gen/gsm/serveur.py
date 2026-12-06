@@ -89,6 +89,12 @@ def fabriquer(moteur):
                 if not self._local():
                     return self._envoi(403, '{}')
                 return self._envoi(200, json.dumps(moteur.vue_mj(), ensure_ascii=False))
+            if p == '/minijeux.js':
+                try:
+                    with open(os.path.join(WEB, 'minijeux.js'), 'rb') as f:
+                        return self._envoi(200, f.read(), 'text/javascript; charset=utf-8')
+                except Exception:
+                    return self._envoi(404, 'introuvable', 'text/plain')
             if p.startswith('/cartes/'):
                 nom = p[len('/cartes/'):]
                 if re.fullmatch(r'[A-Za-z0-9_]+\.png', nom) and os.path.isfile(os.path.join(CARTES, nom)):
@@ -110,7 +116,7 @@ def fabriquer(moteur):
                 m = json.loads(self.rfile.read(min(n, 100000)) or b'{}')
             except Exception:
                 return self._envoi(400, '{}')
-            if u.path == '/input' and isinstance(m, dict) and m.get('t') in ('move', 'act', 'pick', 'carte', 'abattre') and isinstance(m.get('id'), str):
+            if u.path == '/input' and isinstance(m, dict) and m.get('t') in ('move', 'act', 'pick', 'carte', 'abattre', 'minijeu') and isinstance(m.get('id'), str):
                 moteur.entree('pad', m)
                 return self._envoi(200, '{}')
             if u.path == '/mj' and self._local() and isinstance(m, dict):

@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-06 06h12 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-06 06h18 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -91,8 +91,9 @@ Details : `gsm-next-gen/LA-DONNE-SKINS-MINIJEUX.md`.
 - MANQUE dans le Drive : planche de deck de Skipp, dos Squall Parchemins et Coupes, gabarit d'Atout et dos de base de Samir (si existants).
 - MINI-JEUX (mode "Mario Party", a part, hors ligne, pack de base) : garder Recolte et Timing ; ameliorer Alignement, Fusion, Pieges ; refaire dans Unreal Sequence, Memoire, Brute ; Alchimie et Quete personnelle restent en campagne. Reste a faire : le plateau (cases, des, pieces, etoiles), l'ordre des tours, le choix du mini-jeu, le classement.
 
+- FAIT (6/12, 06h18) : mini-jeux Recolte et Timing (code du v2.5, inchange) servis aux telephones par le serveur Unreal. A la regie : bouton "Mini-jeu ... : envoyer aux telephones" (tous) ou un bouton par heros tenu par un telephone ; le jeu s'ouvre sur le telephone, le resultat (reussi/rate, score, palier 0-3) revient a la regie et au journal. Aucun effet automatique sur la partie : le MJ decide. Teste (36 parties + navigateur).
+
 ### Prochaines etapes (enchainees sans attendre)
-1. Servir les mini-jeux du v2.5 aux telephones depuis le serveur Unreal et renvoyer le resultat (Recolte, Timing d'abord).
-2. Plateau du mode Party dans Unreal (des Kenney CC0).
+1. Plateau du mode Party dans Unreal (des Kenney CC0).
 3. Memoire en 3D avec les vraies cartes et skins.
 4. Combat en grille tactique avec La Donne, a l'ecran.

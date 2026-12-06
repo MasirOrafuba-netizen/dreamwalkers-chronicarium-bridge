@@ -72,6 +72,18 @@ def test_partie(regime, grille=False, ld=False, graine=1):
     m.entree('pad', {'t': 'join', 'id': 'A', 'n': 1}); m.entree('pad', {'t': 'join', 'id': 'B', 'n': 2}); m.tick(0.01)
     assert m.PADS['A']['u'] == 0 and m.PADS['B']['u'] == 1
     v = m.vue_pad('A'); assert v['unit']['n'] == m.G['party'][0]['name']
+    # mini-jeux envoyes aux telephones (Recolte a tous, Timing au heros 1)
+    m.entree('mj', {'t': 'gm', 'a': 'mini_recolte'}); m.tick(0.01)
+    assert set(m.MINIJEUX) == {0, 1} and m.vue_pad('A')['minijeu']['jeu'] == 'recolte'
+    k = m.vue_pad('A')['minijeu']['id']
+    m.entree('pad', {'t': 'minijeu', 'id': 'A', 'k': 'faux', 'r': {'ok': True}}); m.tick(0.01)
+    assert 0 in m.MINIJEUX, 'un mauvais identifiant ne doit rien valider'
+    m.entree('pad', {'t': 'minijeu', 'id': 'A', 'k': k, 'r': {'ok': True, 'score': 150, 'palier': 9}}); m.tick(0.01)
+    assert 0 not in m.MINIJEUX and m.MJ_RESULTATS[-1]['palier'] == 3 and m.vue_mj()['mini_res']
+    m.entree('mj', {'t': 'gm', 'a': 'mini_timing', 'u': 1}); m.tick(0.01)
+    assert m.vue_pad('B')['minijeu']['jeu'] == 'timing'
+    m.entree('mj', {'t': 'gm', 'a': 'mini_stop'}); m.tick(0.01)
+    assert not m.MINIJEUX and m.vue_pad('B')['minijeu'] is None
     # combat force par le MJ
     m.entree('mj', {'t': 'gm', 'a': 'grille' if grille else 'tpt'}); m.tick(0.01)
     assert m.mode == 'battle'

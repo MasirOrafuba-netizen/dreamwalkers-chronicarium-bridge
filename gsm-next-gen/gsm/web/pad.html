@@ -46,6 +46,7 @@ body{display:flex;flex-direction:column;padding:12px;gap:10px}
 <div id="tb"></div>
 <div id="wait"></div>
 <div id="log"></div>
+<script src="/minijeux.js"></script>
 <script>
 const ENS={Epees:'⚔️',Batons:'🦯',Boucliers:'🛡️',Deniers:'🪙',Parchemins:'📜',Coupes:'🍷',Terrain:'⛰️'};
 function carte(c,clic){const b=document.createElement('button');b.type='button';b.className='ca '+c.e+(c.choisie?' ch':'')+(c.e==='Terrain'?' t':'');b.innerHTML=c.img?'<img src="/cartes/'+c.img+'.png" alt="'+c.v+'" onerror="this.replaceWith(document.createTextNode(\''+c.v+'\'))">':c.v+'<small>'+(ENS[c.e]||'')+'</small>';if(clic)b.onclick=clic;else b.disabled=true;return b;}
@@ -101,8 +102,15 @@ function show(s){
  }else if(s.mode==='map'){rt.style.display='flex';}
  else wait.textContent=s.mode==='town'?'Le groupe est au village':'En attente du MJ...';
 }
+// Mini-jeu envoye par le MJ (Recolte, Timing du v2.5) : il s'ouvre par-dessus la manette, le resultat repart au serveur
+let miniEnCours=null;
+function minijeu(m){
+ if(!m||!window.GSMJ||miniEnCours===m.id)return;
+ miniEnCours=m.id;
+ GSMJ.launch(m.jeu,m.params||{},null,null).then(r=>post({t:'minijeu',k:m.id,r:{ok:!!r.ok,score:r.score||0,palier:r.palier||0}})).catch(()=>{});
+}
 async function boucle(){
- try{const r=await fetch('/etat-pad?id='+id,{cache:'no-store'});const s=await r.json();$('#st').textContent='connecté';if(s.v!==last){last=s.v;show(s);}}
+ try{const r=await fetch('/etat-pad?id='+id,{cache:'no-store'});const s=await r.json();$('#st').textContent='connecté';if(s.v!==last){last=s.v;show(s);}minijeu(s.minijeu);}
  catch(e){$('#st').textContent='reconnexion...';}
  setTimeout(boucle,250);
 }

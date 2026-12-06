@@ -72,6 +72,12 @@ function show(s){
  $('#url').textContent=s.url||'(adresse en cours)';
  const pd=$('#pads');pd.innerHTML='';
  if(s.skins&&s.party.length){const sk=document.createElement('div');sk.innerHTML='<b>Skins des decks</b> ';s.party.forEach((c,i)=>{const sel=document.createElement('select');s.skins.forEach(k=>sel.appendChild(new Option(k,k)));sel.value=s.skin_de[i]||'base';sel.onchange=()=>post({t:'gm',a:'ld_skin',u:i,v:sel.value});sk.append(' '+c.n+' : ',sel);});pd.appendChild(sk);}
+ if(s.party.length&&s.pads.length){const mj=document.createElement('div');mj.innerHTML='<b>Mini-jeux (téléphone)</b> ';
+  const tenus=s.pads.map(p=>p.u).filter(u=>u!=null);
+  s.party.forEach((c,i)=>{if(tenus.includes(i))[['recolte','Récolte'],['timing','Timing']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=c.n+' : '+n;b.onclick=()=>post({t:'gm',a:'mini_'+k,u:i});mj.appendChild(b);});});
+  if(s.minijeux&&s.minijeux.length)mj.append(' En cours : '+s.minijeux.map(x=>x[0]+' ('+x[1]+')').join(', '));
+  if(s.mini_res&&s.mini_res.length){const r=document.createElement('div');r.innerHTML='<small>Résultats : '+s.mini_res.map(x=>x.heros+' '+x.jeu+' '+(x.ok?'réussi':'raté')+' '+x.score+' pts, palier '+x.palier).join(' · ')+'</small>';mj.appendChild(r);}
+  pd.appendChild(mj);}
  s.pads.forEach(p=>{const r=document.createElement('div');const sel=document.createElement('select');sel.appendChild(new Option('(aucun)',''));s.party.forEach((c,i)=>sel.appendChild(new Option(c.n,i)));sel.value=p.u==null?'':p.u;sel.onchange=()=>post({t:'gm',a:'assign',pad:p.id,u:sel.value});r.append('Téléphone '+p.n+' : ',sel);pd.appendChild(r);});
  if(s.saisie&&!window._saisie){window._saisie=1;setTimeout(()=>{const v=prompt(s.saisie);post({t:'saisie',v:v||''});window._saisie=0;},10);}
 }

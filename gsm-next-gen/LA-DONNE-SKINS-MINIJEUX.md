@@ -89,3 +89,9 @@ Les 10 mini-jeux du G.S.M. v2.5 (`assets/minijeux/minijeux.js`, contrat commun +
 - le classement final.
 
 Briques déjà récoltées : les dés du Kenney Boardgame Pack (CC0). Les mini-jeux « garder / améliorer » réutilisent tels quels le JavaScript du v2.5 sur les téléphones : le serveur n'a qu'à servir `minijeux.js` et recevoir le résultat.
+
+## Mini-jeux sur les téléphones (6/12, 06h18)
+- **Récolte** et **Timing** (code du v2.5, gardés tels quels) sont servis par le serveur Unreal (`/minijeux.js`).
+- Régie : « Mini-jeu Récolte / Timing : envoyer aux téléphones » (à tous), ou un bouton par héros tenu par un téléphone ; « Annuler les mini-jeux en cours ».
+- Le jeu s'ouvre sur le téléphone. Le résultat (réussi ou raté, score, palier 0 à 3) revient à la régie et au journal.
+- Aucun effet automatique sur la partie : c'est le MJ qui décide quoi en faire.
