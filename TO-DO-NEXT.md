@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-06 05h45 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-06 05h50 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
@@ -9,6 +9,7 @@ Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se jo
 Beta test maison : serveur prive et local, noms officiels D&D conserves. Version commerciale (noms originaux, base SRD CC-BY-4.0, Artificier hors SRD donc non reutilisable tel quel) = plus tard. Depot GitHub a passer en prive.
 
 ## Decide (a ne pas rediscuter)
+- LORE POUR LA COMMUNICATION (Samir, 6/12 05h44) : un Dreamwalker (Marchereve) est celui qui marche contre son destin. Son grimoire = le "Grimoire de Marchereve". Ses cartes = le "Deck de la fortune" : il reprend les renes de son destin en rejetant les des pour passer aux cartes. Usage : communication uniquement (pas un renommage du jeu ni du code).
 - Paliers : kawaii 9-14, soft16 (gore/sang, KO seulement, aucune mort de PNJ), mature18 (violence), mode Cauchemar (mort permanente, PNJ meurent sauf tag public "plot armor").
 - Aucun contenu sexuel ou pornographique, nulle part (limite de Claude).
 - Mode adulte public. Adulte : on ressuscite tant qu'un membre est vivant a la fin de la scene. Cauchemar : mort permanente.
