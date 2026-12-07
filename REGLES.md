@@ -122,7 +122,8 @@ Les effets racontés seront automatisés plus tard, avec le système de **titres
 
 Les figures (Valet, Cavalier, Dame, Roi, As) **ne sont jamais dans le deck d'un joueur** : ce sont les PNJ. Couleur = faction, valeur = puissance.
 **Décision de Samir (07/12/2026) : la figure est le rang (le niveau) du PNJ.**
-*(Le passage des factions des 4 couleurs aux 6 enseignes reste à écrire : voir §9.)*
+**Décision de Samir (07/12/2026) : les factions de la Cour suivent les 6 enseignes du §1** (Épées, Bâtons, Boucliers, Parchemins, Deniers, Coupes).
+*Conversion des anciens PNJ à 4 couleurs (Proposé, veto PNJ par PNJ) : correspondance classique cartes/tarot, Piques → Épées, Cœurs → Coupes, Carreaux → Deniers, Trèfles → Bâtons. Boucliers et Parchemins sont des factions nouvelles, sans PNJ pour l'instant.*
 
 ## 10. États des pions (repris de la V8)
 
@@ -135,7 +136,7 @@ Le MJ fait avancer les **tours** dans l'ordre des pions sur la scène ; quand le
 1. ~~**Figures dans les decks hauts niveaux.**~~ **Tranché par Samir le 07/12/2026** : les figures sont des PNJ, jamais dans les decks des joueurs ; la figure est le rang (le niveau) du PNJ. Les niveaux 9-10, 15-16 et 18 n'ajoutent pas de cartes et restent réservés aux **titres** homebrew.
 2. **Évolution du 2** (fissure, ancre, matrice, résonance) : marquée « optionnelle » dans Symbiose. **Par défaut, seule la Fissure (fiasco) s'applique.**
 3. **Un 2 isolé à côté d'une combinaison** (par exemple 2 + paire de 7) : le PDF parle de fiasco, le moteur actuel non. **Par défaut, pas de fiasco.**
-4. **Factions de la Cour** en 6 enseignes.
+4. ~~**Factions de la Cour** en 6 enseignes.~~ **Tranché par Samir le 07/12/2026** : 6 enseignes (voir §8).
 5. **Système de titres** et bonus de roleplay : à concevoir.
 6. **Effets des états** (§10) : par exemple, Sonné = une carte de moins dans la donne ? Caché = invisible sur la TV ? Pour l'instant, aucun effet automatique.
 

@@ -225,7 +225,30 @@ def test_beta_hoods():
             assert combat_auto(m), 'combat bloque'
             print('beta 2.1 %-14s donne=%-5s -> %s' % (d['n'], ld, m.mode))
 
+def test_cour():
+    """Generateur de la Cour : 6 enseignes, figure = rang, combats jouables dans chaque zone."""
+    from gsm import cour as COUR
+    vu, figures = set(), set()
+    for z in range(4):
+        for k in range(40):
+            random.seed(100 * z + k)
+            en = COUR.rencontre(z)
+            assert 1 <= len(en) <= 3 and len({e['enseigne'] for e in en}) == 1
+            vu |= {e['enseigne'] for e in en}
+            figures |= {e['figure'] for e in en if e.get('figure')}
+    assert vu <= set(COUR.ENSEIGNES) and len(vu) >= 4, vu
+    assert COUR.rang(0.25) == 'Valet' and COUR.rang(2) == 'Cavalier' and COUR.rang(5) == 'Dame' and COUR.rang(9) == 'Roi' and COUR.rang(17) == 'As'
+    for ld in (False, True):
+        random.seed(7)
+        m = M.Moteur(tempfile.mkdtemp()); m.LD['on'] = ld; m.RENC = 'cour'
+        m.new_game(); m.begin()
+        m.entree('mj', {'t': 'gm', 'a': 'tpt'}); m.tick(0.01)
+        assert all(e.get('srd') for e in m.B['en'])
+        assert combat_auto(m), 'combat bloque'
+    print('cour : enseignes %s, figures vues %s' % (sorted(vu), sorted(figures)))
+
 test_party()
 test_beta_solo()
 test_beta_hoods()
+test_cour()
 test_defaites()

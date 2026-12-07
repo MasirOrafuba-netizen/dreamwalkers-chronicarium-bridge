@@ -97,6 +97,7 @@ class Moteur:
         self.evenements = []   # pour la scene 3D : degats, soins, ko, sorts...
         self.version = 0       # change a chaque modification visible
         self.REGSEL = self._lire_reglage('regime', 'ko')
+        self.RENC = self._lire_reglage('rencontres', 'classiques')
         self.profil = Profil(self._lire_reglage('profil', 'soft16'))
         self.LD = {'on': bool(self._lire_reglage('ld', True)), 'eng': None, 'decks': {}, 'sr': 2, 'table': []}
         self.DONNE = None      # donne en cours (La Donne, §3)
@@ -913,6 +914,11 @@ class Moteur:
         if custom:
             for b in custom['list']:
                 en.append({'name': b['name'], 'g': b['g'], 'hp': b['hp'], 'mhp': b['hp'], 'atk': b['atk'], 'def': b['def'], 'spd': b['spd'], 'xp': b['xp'], 'gold': b['gold'], 'plot': b.get('plot')})
+        if n and self.RENC == 'cour':      # generateur de la Cour (REGLES §8, Propose)
+            from . import cour as COUR
+            for b in COUR.rencontre(z):
+                en.append(dict(b, hp=round(b['hp'] * sc), mhp=round(b['hp'] * sc), atk=round(b['atk'] * sc)))
+            n = 0
         for i in range(n):
             idx = pick(D.POOL[z])
             if idx == 4 and i > 0:
@@ -2147,7 +2153,13 @@ class Moteur:
                 return f
             self.menu([('%s (%s)' % (d['nom_complet'], ' / '.join(c for c, _ in d['classes'])), choisir(d['id'])) for d in D.HOODS] + [('Retour', self.title)],
                       'Bêta 2.1 solo : quel Hood joues-tu ?')
+        def changer_rencontres():
+            self.RENC = 'classiques' if self.RENC == 'cour' else 'cour'
+            self._ecrire_reglage('rencontres', self.RENC)
+            self.title()
+            self.say('Rencontres générées par la Cour : faction = enseigne, figure = rang (Proposé).' if self.RENC == 'cour' else 'Rencontres classiques.')
         items = [('Régime : ' + D.REGIMES.get(self.REGSEL, D.REGIMES['ko'])['n'] + ' (changer)', changer_regime),
+                 ('Rencontres : ' + ('la Cour (Proposé)' if self.RENC == 'cour' else 'classiques') + ' (changer)', changer_rencontres),
                  ('Bêta 2.1 solo : Robyn & the Hoods', hoods),
                  ('Bêta solo : mes joueurs', joueurs),
                  ('Créer mon groupe', self.create_party), ('Partie rapide (groupe par défaut)', rapide),

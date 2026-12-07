@@ -414,6 +414,8 @@ class Scene:
     def modele_de(self, u, ennemi):
         if ennemi:
             base = u.get('base') or u['name']
+            if u.get('modele_srd') and not MODELE_ENNEMI.get(base):     # ennemi tire par le generateur de la Cour
+                return next((v for v in MODELE_ENNEMI.values() if v[0] == u['modele_srd']), (u['modele_srd'], 1.0))
             return MODELE_ENNEMI.get(base) or MODELE_ENNEMI.get(u['name']) or ('Goblin', .27)
         if u.get('modele'):                     # modele propre au personnage (Mitch : la grenouille)
             return u['modele'], u.get('taille', 1.0)

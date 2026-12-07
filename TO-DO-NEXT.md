@@ -1,11 +1,14 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-07 01h10 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-07 02h15 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Decisions de Samir du 07/12 (01h00), appliquees
 - La Donne D&D : les figures sont des PNJ, jamais dans les decks des joueurs ; la figure est le rang (le niveau) du PNJ. REGLES.md §8 et §9.1 (tranche).
 - FAIT : Carre et Quinte (et Quinte flush) font baisser le Rejet de 1 (valeur par defaut), jamais sous 0 ; avec un 2 dans la meme donne, ils s'annulent. REGLES.md §6, moteur JS + moteur Unreal, tests OK, Unreal relance sans erreur.
-- RESTE OUVERT (REGLES §9.4) : factions de la Cour en 4 couleurs ou 6 enseignes. Ensuite : PNJ allies a invoquer et generateur de mobs par la Cour.
+- DECIDE (02h01) : factions de la Cour = les 6 enseignes. REGLES §8, §9.4 tranche. Anciens PNJ convertis (Propose, veto PNJ par PNJ) : Piques->Epees, Coeurs->Coupes, Carreaux->Deniers, Trefles->Batons ; Boucliers et Parchemins sans PNJ pour l'instant.
+- FAIT (Unreal) : generateur de rencontres de la Cour (gsm/cour.py, Propose). Ecran titre > "Rencontres : classiques / la Cour (Propose)". Source : 334 monstres SRD. Faction = meilleure caracteristique du monstre (§1) ; figure = rang selon le Facteur de puissance (Valet <=1, Cavalier <=3, Dame <=6, Roi <=10, As au-dela) ; 1 a 3 monstres d'une meme faction, parfois une figure en tete. Meme difficulte que les rencontres classiques (30/30 victoires sur les deux). Teste dans Unreal : erreurs 0.
+- A VALIDER PAR SAMIR : seuils des figures ; ordre des figures (REGLES dit Valet, Cavalier, Dame, Roi, As ; une note du 20/10 disait valet < cavalier < as < dames, sans Roi) ; noms des monstres en anglais (SRD) a traduire ; pas encore de monstre Deniers aux bas niveaux.
+- A FAIRE : PNJ allies a invoquer (figure = rang) ; generateur de donjons ; carte du monde ; seuil du Rejet -> reaction immunitaire.
 - A FAIRE ensuite : seuil du Rejet -> reaction immunitaire du plan contre les PJ (corps etrangers) ; generateurs de mobs, donjons, carte du monde.
 
 ## Beta 2.1 solo : Robyn & the Hoods (2026-12-07 00h55)
