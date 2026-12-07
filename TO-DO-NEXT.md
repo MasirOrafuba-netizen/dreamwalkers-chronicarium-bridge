@@ -1,6 +1,18 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-07 03h00 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-07 07h30 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+
+## Dreamwalkers Épisode 1 « Wicked Road » : bêta rendu PS1/PS2 (2026-12-07, 06h15 → en cours)
+Demande de Samir (06h15, avant de partir au travail) : épisode 1 jouable, rendu PS1 voire PS2, sons, effets, mini-jeux, quêtes secondaires et principale, lore des Hoods ; tuto + bac à sable épique, taverne, Route 66, cycle local, France, Blackman et Houdine, Stade de France qui dégénère, internement = fin. Branches compatibles, antagonismes de circonstance seulement.
+- FAIT : jeu navigateur en un seul fichier (`dist/Dreamwalkers-Ep1.html`, 645 Ko, hors ligne). Dépôt GitHub privé `dreamwalkers-ep1`, copie sur le PC dans Projects\dreamwalkers-ep1, copie Drive.
+- FAIT : rendu PS1 (320×240, sommets tremblants, textures affines, éclairage par sommet, brouillard, 15 bits tramés) et mode PS2 (640×480) dans Options.
+- FAIT : 10 lieux, 6 Hoods modélisés, ~35 PNJ, combat JRPG (3 commandés + 3 en autonomie, solos liés aux instruments, Accord parfait / Final collectif), arène bac à sable, 10 mini-jeux, 11 musiques synthétisées + bruitages, sauvegardes (3 cartes mémoire + auto), manette et tactile.
+- FAIT : prologue épique (niveau 40, objets officiels), chute = niveau 1 dans chaque classe + 6 instruments perdus (cohérent avec la Bêta 2.1 et « Ballad of the Dead West »).
+- FAIT : joute Blackman & Houdine dont les bonnes réponses sont les vers de Samir (La Macronie · Round 2.5), mot pour mot.
+- Tests : 10 lieux, 3 combats, 10 mini-jeux, tous les PNJ joués au hasard, parcours de bout en bout : aucune erreur.
+- À VALIDER PAR SAMIR (tout est Proposé) : noms et lieux inventés (liste dans DOCS/SCENARIO-EP1.md) ; textes des PNJ ; difficulté ; critères de la fin idéale ; nom de la psychiatre ; le choix « Grosse caisse locomotive » / « Mille fantômes ».
+- À FAIRE ENSUITE (enchaîné sans attendre) : 1) déposer ses morceaux Suno dans `music/` (le jeu les prend seul) ; 2) skins des Hoods d'après ses planches du Drive ; 3) La Donne en combat (main de 5, Atout) à la place des talents seuls ; 4) portage Unreal (GSMNextGen) du shader PS1 ; 5) Épisode 2 « The Day the Asylum Lost Its Mind » (évasion, les 7 Ombres).
+- Projet X : toujours en pause ; briques repérées (Ren'Py / Monogatari + Ink) dans DOCS/BRIQUES-OPEN-SOURCE.md.
 
 ## Decisions de Samir du 07/12 (01h00), appliquees
 - La Donne D&D : les figures sont des PNJ, jamais dans les decks des joueurs ; la figure est le rang (le niveau) du PNJ. REGLES.md §8 et §9.1 (tranche).
