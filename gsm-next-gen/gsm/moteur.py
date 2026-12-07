@@ -1657,8 +1657,11 @@ class Moteur:
         if r['bonusEnseigne']:
             txt += ' Trois cartes de la même enseigne : au MJ de raconter le bonus.'
         if r['rejet']:
-            self.G['rejet'] = self.G.get('rejet', 0) + 1
-            txt += ' Un 2 dans la donne : le Rejet du plan monte (%d).' % self.G['rejet']
+            self.G['rejet'] = max(0, self.G.get('rejet', 0) + r['rejet'])
+            if r['rejet'] > 0:
+                txt += ' Un 2 dans la donne : le Rejet du plan monte (%d).' % self.G['rejet']
+            else:
+                txt += ' %s : le plan cède, le Rejet baisse (%d).' % (r['main'], self.G['rejet'])
         self.evt(type='donne', uid=c['uid'], imgs=[self.image_carte(k) for k in propres + cartes_soutien + terr],
                  cartes=[[k['valeur'], k['enseigne']] for k in propres],
                  soutien=[[k['valeur'], k['enseigne']] for k in cartes_soutien] + [[k['valeur'], 'Terrain'] for k in terr],

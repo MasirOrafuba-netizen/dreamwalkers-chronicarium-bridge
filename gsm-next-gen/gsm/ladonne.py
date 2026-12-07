@@ -49,6 +49,11 @@ def rng(seed):
     return suivant
 
 
+def rejet_de(e):
+    """§6 : effet d'une main sur le Rejet : +1 avec un 2, -1 avec une Quinte, un Carre ou une Quinte flush (decision de Samir, 07/12/2026)."""
+    return (1 if e['contientDeux'] else 0) - (1 if e['rang'] in (5, 7, 8) else 0)
+
+
 def ordre_enseignes(stats=None):
     """Ordre des enseignes d'un personnage : stats decroissantes, egalites dans l'ordre FOR DEX CON INT SAG CHA."""
     stats = stats or {}
@@ -197,13 +202,13 @@ class LaDonne:
                      else ('partiel' if e['rang'] <= 1 else 'echec'))
         degats = e['rang'] + bonus_arme if ok else (1 if degre == 'partiel' else 0)
         return {'degre': degre, 'succes': ok, 'main': e['nom'], 'rang': e['rang'], 'palier': p['nom'], 'requis': p['req'],
-                'atout': atout, 'sr': sr, 'degats': degats, 'rejet': 1 if e['contientDeux'] else 0, 'regule': regule,
+                'atout': atout, 'sr': sr, 'degats': degats, 'rejet': rejet_de(e), 'regule': regule,
                 'bonusEnseigne': e['enseigne3'], 'totems': [t.get('nom') for t in e['totems']]}
 
     def combat(self, cartes_a, cartes_d, bonus_arme=0):
         """Duel oppose (PNJ avec une main) : meme lecture que la donne."""
         a, d = self.evaluer(cartes_a), self.evaluer(cartes_d)
-        rejet = (1 if a['contientDeux'] else 0) + (1 if d['contientDeux'] else 0)
+        rejet = rejet_de(a) + rejet_de(d)
         vainqueur, degats = None, 0
         if a['deuxACru'] and d['deuxACru']:
             vainqueur = None

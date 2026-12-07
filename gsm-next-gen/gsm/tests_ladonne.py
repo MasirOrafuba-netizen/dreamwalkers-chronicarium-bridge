@@ -112,6 +112,11 @@ assert p2['succes'] and p2['rejet'] == 1, 'paire de 2 : pas de fiasco mais +1 Re
 reg = ok([C(2), C(9, 'Coupes'), T('REGULATOR')], [], 3, 2)
 assert reg['degre'] != 'fiasco' and reg['regule'] and reg['rejet'] == 1, 'Trixelle annule le fiasco, pas le Rejet'
 assert ok([C(2), C(9, 'Coupes'), T('EGO_DRAIN')], [], 3, 2)['degre'] == 'fiasco', "un autre Totem n'annule rien"
+# §6 (Samir, 07/12/2026) : Carre et Quinte font baisser le Rejet
+assert ok([C(4), C(5, 'Coupes'), C(6, 'Deniers')], [C(7), C(8, 'Coupes')], 14)['rejet'] == -1, 'Quinte : -1 Rejet'
+assert ok([C(7), C(7, 'Coupes'), C(7, 'Deniers')], [C(7, 'Batons')], 14)['rejet'] == -1, 'Carre : -1 Rejet'
+assert ok([C(2), C(3, 'Coupes'), C(4, 'Deniers')], [C(5), C(6, 'Coupes')], 14)['rejet'] == 0, 'Quinte avec un 2 : les deux s annulent'
+assert ok([C(5), C(5, 'Coupes'), C(5, 'Deniers')], [], 10)['rejet'] == 0, 'Brelan : Rejet inchange'
 
 # Meme tirage que le moteur JavaScript (mulberry32, graine 42)
 assert [c['id'] for c in E.LaDonne(42).creer_deck(5)][:6] == ['x:Epe8', 'x:Bat2', 'x:Bou4', 'x:Bat9', 'x:Epe4', 'x:Epe2']

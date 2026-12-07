@@ -1,6 +1,12 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-07 00h55 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-07 01h10 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+
+## Decisions de Samir du 07/12 (01h00), appliquees
+- La Donne D&D : les figures sont des PNJ, jamais dans les decks des joueurs ; la figure est le rang (le niveau) du PNJ. REGLES.md §8 et §9.1 (tranche).
+- FAIT : Carre et Quinte (et Quinte flush) font baisser le Rejet de 1 (valeur par defaut), jamais sous 0 ; avec un 2 dans la meme donne, ils s'annulent. REGLES.md §6, moteur JS + moteur Unreal, tests OK, Unreal relance sans erreur.
+- RESTE OUVERT (REGLES §9.4) : factions de la Cour en 4 couleurs ou 6 enseignes. Ensuite : PNJ allies a invoquer et generateur de mobs par la Cour.
+- A FAIRE ensuite : seuil du Rejet -> reaction immunitaire du plan contre les PJ (corps etrangers) ; generateurs de mobs, donjons, carte du monde.
 
 ## Beta 2.1 solo : Robyn & the Hoods (2026-12-07 00h55)
 - FAIT (code) : ecran titre > "Beta 2.1 solo : Robyn & the Hoods" > choisir son Hood (joue au telephone), les 5 autres jouent seuls selon leur consigne. La beta des joueurs (Kael, Milo, Skipp, Squall) reste intacte, au chaud.
@@ -9,7 +15,7 @@ Mis a jour : 2026-12-07 00h55 (Europe/Paris). Regle permanente : a chaque etape,
 - Silhouettes 3D : Robyn voleur, Brakk'til chevalier, Sirene mage, Pustule gobelin, Osseux squelette, Jean-Claude mage en petit (pas encore de modele de dragon).
 - A VALIDER PAR SAMIR : 1) leurs caracteristiques (aucune fiche chiffree dans le Drive : tableau standard SRD du Barde en attendant) ; 2) leurs races en jeu ; 3) un modele 3D de petit dragon pour Jean-Claude et une silhouette poisson pour la Sirene.
 - Tests : 6 Hoods x (La Donne oui/non) passent, plus toute la batterie existante.
-- Unreal : fichiers copies dans GSMNextGen ; arret + relance deposes dans le pont. Le pont ne repond plus depuis 6/12 05h58 (Unreal ferme ?) : ils s'executeront a la prochaine ouverture d'Unreal.
+- Unreal : fichiers copies dans GSMNextGen ; arret + relance deposes dans le pont. Le pont ne repond plus depuis 6/12 05h58 (Unreal ferme ?) : FAIT 00h54 : Unreal rouvert, partie Hoods testee (Robyn au telephone, combat lance), erreurs 0.
 
 ## Principe de fond
 Rester bienveillant et DOCUMENTE (tout est grave dans les docs). Le joueur se joue lui-meme dans un corps local, ses savoir-faire sont permanents. Deux couches : tag invisible = effet reel, tag visible = habillage local (tisane, pierre, tarot, blason, rune, poupee...). Tout ce qui est nouveau reste "Propose" tant que Samir n'a pas valide (veto nom par nom).
