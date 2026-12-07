@@ -123,9 +123,8 @@ Les effets racontés seront automatisés plus tard, avec le système de **titres
 Les figures (Valet, Cavalier, Dame, Roi, As) **ne sont jamais dans le deck d'un joueur** : ce sont les PNJ. Couleur = faction, valeur = puissance.
 **Décision de Samir (07/12/2026) : la figure est le rang (le niveau) du PNJ.**
 **Décision de Samir (07/12/2026) : les factions de la Cour suivent les 6 enseignes du §1** (Épées, Bâtons, Boucliers, Parchemins, Deniers, Coupes).
-*Conversion des anciens PNJ à 4 couleurs (Proposé, veto PNJ par PNJ) : correspondance classique cartes/tarot, Piques → Épées, Cœurs → Coupes, Carreaux → Deniers, Trèfles → Bâtons. Boucliers et Parchemins sont des factions nouvelles, sans PNJ pour l'instant.*
+*Les anciens PNJ à 4 couleurs sont rangés selon le **domaine** de chaque enseigne (§1), pas par une correspondance de couleurs (Proposé, veto PNJ par PNJ) : Garde de fer, Maître Puisatier, Ancien de l'atelier → Boucliers (protection, endurance, ancrage) ; Égorgeur de brouillard, Briseur d'atelier, Avatar corrompu → Épées (violence, contrainte, tranchant) ; La Veuve noire → Bâtons (discrétion, précision) ; Tisseur de rêve, Chantreuse du plan → Coupes (charme, présence, illusions). Parchemins : aucun PNJ pour l'instant.*
 **Décision de Samir (07/12/2026, 02h06) : les Deniers sont les PNJ neutres, les commerçants** (jamais des ennemis de rencontre).
-*Conséquence à valider : la Garde de fer et le Maître Puisatier, anciens Carreaux convertis en Deniers, deviennent neutres.*
 
 ## 10. États des pions (repris de la V8)
 
