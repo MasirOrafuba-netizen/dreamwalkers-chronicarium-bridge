@@ -2,7 +2,8 @@
 
 Regles de Samir appliquees :
 - les figures sont des PNJ, jamais dans les decks des joueurs ; la figure est le rang (le niveau) du PNJ ;
-- les factions de la Cour suivent les 6 enseignes du §1.
+- les factions de la Cour suivent les 6 enseignes du §1 ;
+- les Deniers sont les PNJ neutres, les commercants : jamais tires comme ennemis.
 
 PROPOSE (a valider par Samir, tout est regle ici, en un seul endroit) :
 - source : les 334 monstres du SRD 5.1 (CC-BY 4.0) deja dans le projet ;
@@ -20,6 +21,8 @@ from . import bestiaire_srd as SRD
 STAT_ENSEIGNE = (('strength', 'Épées'), ('dexterity', 'Bâtons'), ('constitution', 'Boucliers'),
                  ('intelligence', 'Deniers'), ('wisdom', 'Parchemins'), ('charisma', 'Coupes'))
 ENSEIGNES = [e for _, e in STAT_ENSEIGNE]
+NEUTRES = {'Deniers'}          # decision de Samir (07/12/2026) : les Deniers sont les PNJ neutres
+HOSTILES = [e for e in ENSEIGNES if e not in NEUTRES]
 RANGS = (('Valet', 1), ('Cavalier', 3), ('Dame', 6), ('Roi', 10), ('As', 99))
 ICONE = {'Épées': '⚔️', 'Bâtons': '🦯', 'Boucliers': '🛡️', 'Deniers': '🪙', 'Parchemins': '📜', 'Coupes': '🍷'}
 # Puissance maximale des simples monstres par zone de la carte (la figure peut aller jusqu'au double)
@@ -83,7 +86,7 @@ def rencontre(zone, rng=None):
     plafond = FP_ZONE[z]
     tous = list(srd().values())
     troupe = [f for f in tous if 0 < float(f.get('challenge_rating') or 0) <= plafond]
-    ens = rng.choice(sorted({enseigne(f) for f in troupe}))
+    ens = rng.choice(sorted({enseigne(f) for f in troupe} - NEUTRES))
     troupe = [f for f in troupe if enseigne(f) == ens]
     n = rng.randint(1, min(3, 1 + z // 2 + (1 if rng.random() < .4 else 0)))
     en = [vers_gsm(rng.choice(troupe)) for _ in range(n)]

@@ -236,7 +236,7 @@ def test_cour():
             assert 1 <= len(en) <= 3 and len({e['enseigne'] for e in en}) == 1
             vu |= {e['enseigne'] for e in en}
             figures |= {e['figure'] for e in en if e.get('figure')}
-    assert vu <= set(COUR.ENSEIGNES) and len(vu) >= 4, vu
+    assert vu <= set(COUR.HOSTILES) and 'Deniers' not in vu and len(vu) >= 4, vu
     assert COUR.rang(0.25) == 'Valet' and COUR.rang(2) == 'Cavalier' and COUR.rang(5) == 'Dame' and COUR.rang(9) == 'Roi' and COUR.rang(17) == 'As'
     for ld in (False, True):
         random.seed(7)

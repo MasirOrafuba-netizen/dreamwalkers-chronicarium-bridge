@@ -124,6 +124,8 @@ Les figures (Valet, Cavalier, Dame, Roi, As) **ne sont jamais dans le deck d'un 
 **Décision de Samir (07/12/2026) : la figure est le rang (le niveau) du PNJ.**
 **Décision de Samir (07/12/2026) : les factions de la Cour suivent les 6 enseignes du §1** (Épées, Bâtons, Boucliers, Parchemins, Deniers, Coupes).
 *Conversion des anciens PNJ à 4 couleurs (Proposé, veto PNJ par PNJ) : correspondance classique cartes/tarot, Piques → Épées, Cœurs → Coupes, Carreaux → Deniers, Trèfles → Bâtons. Boucliers et Parchemins sont des factions nouvelles, sans PNJ pour l'instant.*
+**Décision de Samir (07/12/2026, 02h06) : les Deniers sont les PNJ neutres, les commerçants** (jamais des ennemis de rencontre).
+*Conséquence à valider : la Garde de fer et le Maître Puisatier, anciens Carreaux convertis en Deniers, deviennent neutres.*
 
 ## 10. États des pions (repris de la V8)
 
