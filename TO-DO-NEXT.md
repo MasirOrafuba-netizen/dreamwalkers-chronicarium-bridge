@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-07 07h30 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-08 00h45 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Dreamwalkers Épisode 1 « Wicked Road » : bêta rendu PS1/PS2 (2026-12-07, 06h15 → en cours)
 Demande de Samir (06h15, avant de partir au travail) : épisode 1 jouable, rendu PS1 voire PS2, sons, effets, mini-jeux, quêtes secondaires et principale, lore des Hoods ; tuto + bac à sable épique, taverne, Route 66, cycle local, France, Blackman et Houdine, Stade de France qui dégénère, internement = fin. Branches compatibles, antagonismes de circonstance seulement.
@@ -12,6 +12,7 @@ Demande de Samir (06h15, avant de partir au travail) : épisode 1 jouable, rendu
 - Tests : 10 lieux, 3 combats, 10 mini-jeux, tous les PNJ joués au hasard, parcours de bout en bout : aucune erreur.
 - À VALIDER PAR SAMIR (tout est Proposé) : noms et lieux inventés (liste dans DOCS/SCENARIO-EP1.md) ; textes des PNJ ; difficulté ; critères de la fin idéale ; nom de la psychiatre ; le choix « Grosse caisse locomotive » / « Mille fantômes ».
 - À FAIRE ENSUITE (enchaîné sans attendre) : 1) déposer ses morceaux Suno dans `music/` (le jeu les prend seul) ; 2) skins des Hoods d'après ses planches du Drive ; 3) La Donne en combat (main de 5, Atout) à la place des talents seuls ; 4) portage Unreal (GSMNextGen) du shader PS1 ; 5) Épisode 2 « The Day the Asylum Lost Its Mind » (évasion, les 7 Ombres).
+- FAIT (08/12, 00h30, demande de Samir « les PNJ font cheap ») : graphismes des personnages refaits façon modèles de terrain PS1 : visages peints (yeux, sourcils, nez, bouche, barbes, moustaches, lunettes, rouge à lèvres), 9 coiffures (court, long, queue, chignon, afro, crête, rasé...), tenues détaillées (chemise, veste, costume-cravate, blouse, robe, tablier, sweat, uniforme, débardeur, armure, survêtement, fourrure), pantalons et jeans, cou, avant-bras, semelles, ombre au sol sous chaque personnage. Chaque PNJ nommé a sa tête (Dolores, Big Lou, la shérif, Blackman, Houdine...), les anonymes ont un visage tiré au sort mais toujours le même. Les Hoods : Robyn (bouc, cheveux longs, manteau de fourrure), Brakk'til (visage de construct, œil de forge), Pustule (visage de gobelin), Sir Osseux (crâne peint), les sept silhouettes aux yeux rouges. Testé : aucune erreur, tous les combats et mini-jeux repassés.
 - Projet X : toujours en pause ; briques repérées (Ren'Py / Monogatari + Ink) dans DOCS/BRIQUES-OPEN-SOURCE.md.
 
 ## Decisions de Samir du 07/12 (01h00), appliquees
