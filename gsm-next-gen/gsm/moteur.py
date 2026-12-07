@@ -105,6 +105,7 @@ class Moteur:
         self.MJ_RESULTATS = [] # derniers resultats renvoyes par les telephones
         self.MINIJEUX_TEL, self.MINIJEUX_PARAMS = MINIJEUX_TEL, MINIJEUX_PARAMS
         self.PARTY = None      # mode Party (facon Mario Party), voir party.py
+        self.DJ = None         # donjon genere de la Marchereve, voir donjon.py
         self.saisie = None     # (titre, callback) quand le MJ doit taper un texte
         self.uid_n = 0
         self.net_url = ''
@@ -787,6 +788,91 @@ class Moteur:
     def fin2(self):
         self.scene("Partie sauvegardée.", [('Ressortir', self.leave_gouffre)], 'Étage 1 terminé')
 
+    # ---------- Donjon genere de la Marcherêve (donjon.py, Propose) ----------
+    def _rejet(self, n):
+        if n:
+            self.G['rejet'] = self.G.get('rejet', 0) + n
+            self.say('Un 2 : le Rejet du plan monte (%d).' % self.G['rejet'])
+
+    def donjon_entrer(self):
+        from .donjon import Donjon
+        self.DJ = Donjon(zone=max(1, self.zone_of()))
+        self.G['lieu'] = 'donjon'
+        self.scene("Une faille de la Marcherêve s'ouvre. Cinq salles, tirées carte par carte.",
+                   [('Entrer', self.donjon_salle), ('Rebrousser chemin', self.enter_town)], 'Donjon de la Marcherêve')
+
+    def donjon_suite(self):
+        self.DJ.etape += 1
+        self.donjon_salle()
+
+    def donjon_salle(self):
+        from .donjon import ETAPES
+        dj = self.DJ
+        if dj.etape >= 5:
+            self.scene('Le donjon se referme derrière vous. La Marcherêve vous rend au village.',
+                       [('Rentrer au village', self.enter_town)], 'Donjon terminé')
+            return
+        i = dj.etape
+        if dj.salles[i]['v'] == 2:
+            self._rejet(1)
+        txt = '%s. %s.' % (ETAPES[i], dj.nom_salle(i))
+        if i in (0, 3):
+            en = dj.rencontre(chef=(i == 3))
+            self.scene(txt + ' Des ennemis vous barrent la route.',
+                       [('Combattre', lambda: self.start_battle(False, {'list': en, 'after': self.donjon_suite}))], dj.titre())
+        elif i == 1:
+            self.scene(txt, [('Relever le défi (tirer une carte du Deck de la fortune)', self.donjon_defi)], dj.titre())
+        elif i == 2:
+            self.donjon_destin(txt)
+        else:
+            from .donjon import appliquer_loot
+            from .party import lire
+            c = dj.loot()
+            self._rejet(c['v'] == 2)
+            self.scene('%s %s. %s' % (txt, lire(c), appliquer_loot(self.G, c)), [('Continuer', self.donjon_suite)], dj.titre())
+            self.evt(type='coffre')
+        self.render()
+
+    def donjon_defi(self):
+        from .donjon import appliquer_loot
+        from .party import lire
+        dj = self.DJ
+        d, f, ok, rejet = dj.defi()
+        self._rejet(rejet)
+        txt = '%s. Carte tirée : %d. ' % (lire(d), f['v'])
+        if ok:
+            c = dj.loot()
+            self._rejet(c['v'] == 2)
+            txt += 'Défi réussi ! %s. %s' % (lire(c), appliquer_loot(self.G, c))
+        else:
+            c = dj.destin()
+            txt += 'Défi raté. ' + self._destin_effet(c)
+        self.scene(txt, [('Continuer', self.donjon_suite)], dj.titre())
+        self.render()
+
+    def _destin_effet(self, c):
+        from .donjon import DEGATS_GRAVITE
+        from .party import lire, gravite
+        self._rejet(c['v'] == 2)
+        if c['v'] == 2:
+            return lire(c) + '.'
+        part = DEGATS_GRAVITE.get(gravite(c['v']), .1)
+        for u in self.G['party']:
+            if u['hp'] > 0:
+                u['hp'] = max(1, u['hp'] - int(u['mhp'] * part))
+        return '%s : chaque héros perd %d %% de ses PV.' % (lire(c), int(part * 100))
+
+    def donjon_destin(self, txt):
+        from .party import lire
+        dj = self.DJ
+        c = dj.destin()
+        if c['c'] == 'pique' and c['v'] != 2:
+            en = dj.rencontre()
+            self.scene('%s %s : une embuscade !' % (txt, lire(c)),
+                       [('Combattre', lambda: self.start_battle(False, {'list': en, 'after': self.donjon_suite}))], dj.titre())
+        else:
+            self.scene(txt + ' ' + self._destin_effet(c), [('Continuer', self.donjon_suite)], dj.titre())
+
     # ---------- Village ----------
     def enter_town(self):
         self.mode = 'town'
@@ -797,7 +883,8 @@ class Moteur:
     def town_menu(self):
         G = self.G
         items = [('Auberge (15 or)', self.inn), ('Boutique', self.shop), ('Forge', self.forge), ('Chaudron (alchimie)', self.chaudron),
-                 ('Compagnons : consignes', lambda: self.consignes(self.town_menu))]
+                 ('Compagnons : consignes', lambda: self.consignes(self.town_menu)),
+                 ('Donjon de la Marcherêve (généré, Proposé)', self.donjon_entrer)]
         if self.reg() == 'adulte' and any(c.get('ombre') and not c.get('perdu') for c in G['party']):
             items.append(('Sanctuaire : ranimer les Ombres', self.sanctuaire))
         items += [('Sauvegarder', lambda: (self.save(), self.town_menu())), ('Quitter le village', self.to_map)]

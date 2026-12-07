@@ -247,8 +247,33 @@ def test_cour():
         assert combat_auto(m), 'combat bloque'
     print('cour : enseignes %s, figures vues %s' % (sorted(vu), sorted(figures)))
 
+def test_donjon():
+    """Donjon genere : 5 salles de Johnn Four, combats de la Cour, defi, destin, loot, retour au village."""
+    for k in range(12):
+        random.seed(k)
+        m = M.Moteur(tempfile.mkdtemp()); m.LD['on'] = bool(k % 2)
+        m.new_game(); m.begin(); m.enter_town(); m.tick(0.01)
+        m.entree('mj', {'t': 'pick', 'i': [l for l, _ in m.MENU].index('Donjon de la Marcherêve (généré, Proposé)'), 'title': m.MENUTITLE}); m.tick(0.01)
+        n = 0
+        while n < 60:
+            n += 1
+            if m.mode == 'battle':
+                assert combat_auto(m), 'combat bloque'
+                m.tick(0.01)
+                continue
+            if not m.MENU:
+                m.tick(0.01); continue
+            if m.mode == 'result':
+                choisir(m); m.tick(0.1); continue
+            if m.MENUTITLE == 'Donjon terminé' or m.mode != 'scene':
+                break
+            m.entree('mj', {'t': 'pick', 'i': 0, 'title': m.MENUTITLE}); m.tick(0.01)
+        assert m.DJ and (m.DJ.etape >= 5 or m.mode != 'scene'), (m.DJ.etape, m.mode, m.MENUTITLE)
+        print('donjon %2d : etape %d, mode %s, rejet %d, or %d' % (k, m.DJ.etape, m.mode, m.G.get('rejet', 0), m.G['gold']))
+
 test_party()
 test_beta_solo()
 test_beta_hoods()
 test_cour()
+test_donjon()
 test_defaites()

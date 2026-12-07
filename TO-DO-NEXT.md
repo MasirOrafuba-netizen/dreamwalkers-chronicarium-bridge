@@ -1,6 +1,6 @@
 # TO-DO-NEXT (Dreamwalkers / La Donne / G.S.M.)
 
-Mis a jour : 2026-12-07 02h30 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
+Mis a jour : 2026-12-07 03h00 (Europe/Paris). Regle permanente : a chaque etape, ce fichier est remis a jour sur Drive et sur Git.
 
 ## Decisions de Samir du 07/12 (01h00), appliquees
 - La Donne D&D : les figures sont des PNJ, jamais dans les decks des joueurs ; la figure est le rang (le niveau) du PNJ. REGLES.md §8 et §9.1 (tranche).
@@ -9,7 +9,9 @@ Mis a jour : 2026-12-07 02h30 (Europe/Paris). Regle permanente : a chaque etape,
 - FAIT (Unreal) : generateur de rencontres de la Cour (gsm/cour.py, Propose). Ecran titre > "Rencontres : classiques / la Cour (Propose)". Source : 334 monstres SRD. Faction = meilleure caracteristique du monstre (§1) ; figure = rang selon le Facteur de puissance (Valet <=1, Cavalier <=3, Dame <=6, Roi <=10, As au-dela) ; 1 a 3 monstres d'une meme faction, parfois une figure en tete. Meme difficulte que les rencontres classiques (30/30 victoires sur les deux). Teste dans Unreal : erreurs 0.
 - A VALIDER PAR SAMIR : seuils des figures ; ordre des figures (REGLES dit Valet, Cavalier, Dame, Roi, As ; une note du 20/10 disait valet < cavalier < as < dames, sans Roi) ; noms des monstres en anglais (SRD) a traduire.
 - DECIDE (02h06-02h07) : les Deniers sont les PNJ neutres, les commercants. REGLES §8. Le generateur ne tire jamais de Deniers comme ennemis (Unreal a jour, erreurs 0). CORRIGE (02h30) : les PNJ de la Cour sont ranges selon le DOMAINE de chaque enseigne (REGLES §1), pas par correspondance de couleurs : Garde de fer, Maitre Puisatier, Ancien de l'atelier -> Boucliers ; Egorgeur de brouillard, Briseur d'atelier, Avatar corrompu -> Epees ; Veuve noire -> Batons ; Tisseur de reve, Chantreuse -> Coupes (Propose, veto PNJ par PNJ).
-- A FAIRE : PNJ allies a invoquer (figure = rang) ; generateur de donjons ; carte du monde ; seuil du Rejet -> reaction immunitaire.
+- FAIT (03h00, Unreal) : generateur de donjons de la Marchereve (gsm/donjon.py, Propose). Village > "Donjon de la Marchereve (genere, Propose)". Sources de Samir (Resonance Onirique) : 5 salles de Johnn Four, salles tirees carte par carte, piles Salle/Defi/Loot/Destin 2 a 10 en 4 couleurs, couleur = quoi, valeur = ampleur, un 2 = Rejet. Propose : entree et climax = combats de la Cour (figure en tete au climax) ; defi resolu par une carte du Deck de la fortune (reussite -> Loot, echec -> Destin) ; piege = carte Destin (pique = embuscade, sinon degats selon la gravite) ; recompense = carte Loot. Le Gouffre des Racines (etage 1 ecrit par Samir) n'est pas touche. Tests : 12 donjons complets ; Unreal erreurs 0.
+- A FAIRE : PNJ allies a invoquer (figure = rang ; ordre des figures a confirmer) ; carte du monde generee ; seuil du Rejet -> reaction immunitaire.
+- PROJET X : mis en pause a la demande de Samir (07/12 02h42). Travail en cours garde sur la branche en-pause-plans-2-3 du depot projet-x (plans 2 et 3, chapitre final, New Game Plus, jauges et paliers ; Propose, prototype non teste dans le navigateur).
 - A FAIRE ensuite : seuil du Rejet -> reaction immunitaire du plan contre les PJ (corps etrangers) ; generateurs de mobs, donjons, carte du monde.
 
 ## Beta 2.1 solo : Robyn & the Hoods (2026-12-07 00h55)
