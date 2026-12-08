@@ -23,6 +23,22 @@ Demande de Samir (06h15, avant de partir au travail) : épisode 1 jouable, rendu
   - Nouveau visuel de chevalier : armure, tabard aux armes de Lancelot, bassinet à plumet, cape rouge, épée longue.
   - Jean-Claude est refait en petit dragon sculpté aux vraies proportions (méthode des gabarits de proportions que tu as collée : ratios fixés d'abord, puis forme).
   - Contrôle rapide : aucune erreur.
+- FAIT (08/12, 06h40-07h30, Samir : « revois toutes les images depuis novembre 2026 » ; « je ne te demande pas UN jeu, mais la retranscription la plus fidèle et aboutie possible de MON jeu, pour toujours et à jamais » ; « TOUT mon Drive, TOUT mon lore, fichiers partagés compris, Nocelum étant un plan à part ») :
+  - Règle gravée (mémoire et notes du projet).
+  - Bible commencée dans DOCS/BIBLE : index du Drive (1 469 fichiers), lore exporté repéré dans les Téléchargements, canon de l'épisode 1 relevé.
+  - La fin de la taverne suit maintenant le storyboard de Samir (05/12) :
+    - la lampe ;
+    - le djinn bleu ;
+    - le vœu « Fais-nous connaître dans TOUS les mondes ! » et la réponse « Accordé. À la lettre près… » ;
+    - le vortex et le cri « NOS INSTRUMENTS ! ».
+    - Elle remplace la « chute du ciel en feu », qui n'était pas de lui.
+  - L'arrivée se fait sous une pluie de pièces : « Et bien sûr, personne n'a pris de monnaie. » La voiture est violette.
+  - Le Circus Azylum suit la pochette « Unplugged Patients » : chapiteaux usés, guirlandes d'ampoules, stand de Madame Zora, automate de bonne aventure, lits d'hôpital, chamboule-tout, crépuscule cuivré.
+  - L'Atelier des gabarits (proportions des Hoods), fait d'après les deux textes collés par Samir, est gardé : Proposé.
+- EN COURS (priorité absolue, plusieurs séances) :
+  - lire TOUT le Drive et TOUT le lore, dans l'ordre de DOCS/BIBLE/README.md ;
+  - pour chaque scène, personnage, quête et dialogue du jeu, noter sa source ou « Proposé (invention de Claude) » ;
+  - remplacer ce qui n'est pas de Samir par ce qui l'est.
 - À TRANCHER (Samir) : Brakk'til en construct de métal (PDF 25/11, pochette Gangsta) ou en chair et cuir (taverne du djinn 05/12, retenu pour l'instant) ; le masque à bec est-il à Pustule (taverne) ou au Bourreau des Réclamations (pochettes à 7 portraits) ?
 - PROPOSÉ : djinn bleu et portail vers la Route 66 dans la scène de téléportation de la taverne (d'après « Diinn à la taverne »).
 - À FAIRE ENSUITE (technique, sans arbitrage) : alléger le fichier (décors à 2,5 Mo), mains encore un peu « crochues » de près, animations de sorts propres à chaque Hood.
